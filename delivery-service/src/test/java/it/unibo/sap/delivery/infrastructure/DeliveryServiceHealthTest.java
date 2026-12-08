@@ -14,6 +14,7 @@ import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
 import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
@@ -25,6 +26,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * Integration test of the delivery-service health endpoint: {@code GET /api/v1/health} answers 200
  * with {@code {"status":"UP"}}.
  */
+@Tag("integration")
 class DeliveryServiceHealthTest {
 
     private static final String HOST = "localhost";

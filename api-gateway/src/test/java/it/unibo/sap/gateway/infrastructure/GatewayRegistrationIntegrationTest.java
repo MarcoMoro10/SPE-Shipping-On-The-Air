@@ -8,6 +8,7 @@ import io.vertx.ext.web.handler.BodyHandler;
 import it.unibo.sap.gateway.application.AccountService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
@@ -23,6 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * a malformed payload is rejected at the gateway with 400 without reaching the downstream service.
  * Registration must not open a session, so the stub session repository stays empty.
  */
+@Tag("integration")
 class GatewayRegistrationIntegrationTest {
 
     private static final String HOST = "localhost";

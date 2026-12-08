@@ -5,6 +5,7 @@ import io.vertx.core.json.JsonObject;
 import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
@@ -19,6 +20,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * gateway (coperta da TrackingRelayIntegrationTest lato api-gateway): qui verifichiamo il contributo
  * del delivery-service, cioe' la produzione dell'evento terminale sul canale Kafka. Richiede un broker.
  */
+@Tag("integration")
 class TrackingSocketCloseIntegrationTest {
 
     private static final String DELIVERY_ID = "DLV-1";

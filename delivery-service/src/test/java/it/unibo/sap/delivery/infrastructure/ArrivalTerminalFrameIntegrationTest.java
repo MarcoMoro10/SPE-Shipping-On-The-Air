@@ -14,6 +14,7 @@ import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
 import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
@@ -28,6 +29,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * finisca sul topic Kafka {@code delivery-tracking-{deliveryId}-internal-events}. Usa un
  * {@link FakeFleetPort} cosi' nessun agente di background muove il drone. Richiede un broker reale.
  */
+@Tag("integration")
 class ArrivalTerminalFrameIntegrationTest {
 
     private static final String SENDER_ID = "user-1";

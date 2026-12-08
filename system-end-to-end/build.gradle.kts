@@ -26,7 +26,14 @@ dependencyLocking {
 }
 
 tasks.test {
+    enabled = false
+}
+
+tasks.register<Test>("e2eTest") {
+    description = "Runs the system tests against the docker compose stack."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
-    // the inputs never change: without this Gradle would mark the e2e run UP-TO-DATE and skip it
     outputs.upToDateWhen { false }
 }

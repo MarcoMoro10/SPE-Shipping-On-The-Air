@@ -15,6 +15,7 @@ import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
 import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Map;
@@ -26,6 +27,7 @@ import java.util.concurrent.TimeUnit;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
 
+@Tag("integration")
 class DeliveryCommandAuthorizationIntegrationTest {
 
     private static final int PORT = 9099;

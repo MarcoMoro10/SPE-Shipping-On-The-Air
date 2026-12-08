@@ -22,6 +22,7 @@ import it.unibo.sap.delivery.infrastructure.fleet.InMemoryDroneRepository;
 import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
 import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -43,6 +44,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * non si teletrasporta). Richiede un broker reale (skippato senza).
  */
 @ExtendWith(VertxExtension.class)
+@Tag("integration")
 class ScheduledDeliveryTrackingIntegrationTest {
 
     private static final double DRONE_SPEED_UNITS_PER_SECOND = 0.01;

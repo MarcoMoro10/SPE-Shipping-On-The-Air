@@ -24,6 +24,7 @@ import it.unibo.sap.delivery.infrastructure.fleet.FleetModule;
 import it.unibo.sap.delivery.infrastructure.fleet.FleetSeeder;
 import it.unibo.sap.delivery.infrastructure.fleet.InMemoryDroneRepository;
 import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -46,6 +47,7 @@ import static org.junit.jupiter.api.Assertions.fail;
  * state-mutating commands collide.
  */
 @ExtendWith(VertxExtension.class)
+@Tag("integration")
 class CancelDuringSchedulingIntegrationTest {
 
     private static final double DRONE_SPEED_UNITS_PER_SECOND = 0.01;

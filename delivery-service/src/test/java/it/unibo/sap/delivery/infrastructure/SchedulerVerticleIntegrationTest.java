@@ -20,6 +20,7 @@ import it.unibo.sap.delivery.infrastructure.fleet.FleetModule;
 import it.unibo.sap.delivery.infrastructure.fleet.FleetSeeder;
 import it.unibo.sap.delivery.infrastructure.fleet.InMemoryDroneRepository;
 import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -35,6 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * to IN_PROGRESS once the slot falls due. Uses {@link VertxTestContext} — no fixed sleeps.
  */
 @ExtendWith(VertxExtension.class)
+@Tag("integration")
 class SchedulerVerticleIntegrationTest {
 
     private static final double DRONE_SPEED_UNITS_PER_SECOND = 0.01;
