@@ -31,15 +31,13 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  */
 class PrometheusDeliveryMetricsTest {
 
-    private static final int METRICS_PORT = 9412;
-
     private static PrometheusDeliveryServiceObserver observer;
     private static DeliveryService service;
     private static DroneEventHandler handler;
 
     @BeforeAll
     static void setUp() {
-        observer = new PrometheusDeliveryServiceObserver(new PrometheusRegistry(), METRICS_PORT);
+        observer = new PrometheusDeliveryServiceObserver(new PrometheusRegistry(), 0);
         final InMemoryDeliveryRepository repository = new InMemoryDeliveryRepository();
         final TrackingSessionRegistry tracking = new InMemoryTrackingSessionRegistry();
         final FakeFleetPort fleet = new FakeFleetPort();
@@ -72,7 +70,7 @@ class PrometheusDeliveryMetricsTest {
 
     private static double metric(final String name) throws Exception {
         final HttpResponse<String> resp = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://localhost:" + METRICS_PORT + "/metrics")).build(),
+                HttpRequest.newBuilder(URI.create("http://localhost:" + observer.metricsPort() + "/metrics")).build(),
                 HttpResponse.BodyHandlers.ofString());
         final Matcher m = Pattern.compile(
                         "(?m)^" + Pattern.quote(name) + "(?:_total)?(?:\\{[^}]*\\})?\\s+([-0-9.eE+]+)$")

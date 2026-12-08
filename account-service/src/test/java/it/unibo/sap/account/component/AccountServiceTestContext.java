@@ -12,7 +12,7 @@ import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
 /**
- * Boots the real {@link AccountServiceController} once on a dedicated test port and exposes a
+ * Boots the real {@link AccountServiceController} once on a random free port and exposes a
  * {@link WebClient} so the component tests can drive the account-service as a black box over HTTP.
  * No session-service is involved: registration and login both hit the account REST API directly.
  * State lives in an in-memory repository that {@link #reset()} clears (and re-seeds the admin)
@@ -20,7 +20,6 @@ import java.util.concurrent.TimeUnit;
  */
 public final class AccountServiceTestContext {
 
-    private static final int TEST_PORT = 9099;
     private static final String HOST = "localhost";
 
     private static AccountServiceTestContext instance;
@@ -28,13 +27,14 @@ public final class AccountServiceTestContext {
     private final Vertx vertx;
     private final WebClient webClient;
     private final InMemoryAccountRepository repository;
+    private final int port;
 
     private AccountServiceTestContext() {
         this.vertx = Vertx.vertx();
         this.repository = new InMemoryAccountRepository();
         AdminSeeder.seed(repository);
         final AccountService service = new AccountServiceImpl(repository);
-        final AccountServiceController controller = new AccountServiceController(service, TEST_PORT);
+        final AccountServiceController controller = new AccountServiceController(service, 0);
 
         final CountDownLatch latch = new CountDownLatch(1);
         final boolean[] deployed = {false};
@@ -44,12 +44,13 @@ public final class AccountServiceTestContext {
         });
         try {
             if (!latch.await(15, TimeUnit.SECONDS) || !deployed[0]) {
-                throw new IllegalStateException("account-service did not start on test port " + TEST_PORT);
+                throw new IllegalStateException("account-service did not start");
             }
         } catch (final InterruptedException e) {
             Thread.currentThread().interrupt();
             throw new IllegalStateException("Interrupted while starting account-service", e);
         }
+        this.port = controller.port();
         this.webClient = WebClient.create(vertx);
     }
 
@@ -70,7 +71,7 @@ public final class AccountServiceTestContext {
     }
 
     public int port() {
-        return TEST_PORT;
+        return port;
     }
 
     public String host() {

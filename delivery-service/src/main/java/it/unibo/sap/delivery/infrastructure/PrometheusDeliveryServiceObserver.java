@@ -41,7 +41,11 @@ public class PrometheusDeliveryServiceObserver implements DeliveryServiceEventOb
         } catch (final IOException e) {
             throw new UncheckedIOException("Failed to start delivery metrics server on port " + metricsPort, e);
         }
-        System.out.println("delivery-service metrics ready - port: " + metricsPort);
+        System.out.println("delivery-service metrics ready - port: " + server.getPort());
+    }
+
+    public int metricsPort() {
+        return server.getPort();
     }
 
     @Override

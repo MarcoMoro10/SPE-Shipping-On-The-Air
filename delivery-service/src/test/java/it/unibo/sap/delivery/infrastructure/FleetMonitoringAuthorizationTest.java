@@ -23,7 +23,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class FleetMonitoringAuthorizationTest {
 
     private static final String HOST = "localhost";
-    private static final int PORT = 9098;
+    private static int port;
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -39,9 +39,11 @@ class FleetMonitoringAuthorizationTest {
         final RequestAuthorizer authorizer = new RequestAuthorizer(new FakeSessionValidator());
 
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
-        vertx.deployVerticle(new FleetMonitoringController(deliveryService, authorizer, PORT))
+        final var controller = new FleetMonitoringController(deliveryService, authorizer, 0);
+        vertx.deployVerticle(controller)
                 .onComplete(ar -> deployed.complete(null));
         deployed.get(15, TimeUnit.SECONDS);
+        port = controller.port();
         webClient = WebClient.create(vertx);
     }
 
@@ -59,7 +61,7 @@ class FleetMonitoringAuthorizationTest {
 
     private HttpResponse<Buffer> getFleet(final String sessionId) throws Exception {
         final CompletableFuture<HttpResponse<Buffer>> future = new CompletableFuture<>();
-        var request = webClient.get(PORT, HOST, "/api/v1/admin/fleet");
+        var request = webClient.get(port, HOST, "/api/v1/admin/fleet");
         if (sessionId != null) {
             request = request.putHeader("X-Session-Id", sessionId);
         }

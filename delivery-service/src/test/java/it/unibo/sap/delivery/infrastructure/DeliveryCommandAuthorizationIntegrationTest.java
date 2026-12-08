@@ -30,7 +30,6 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 @Tag("integration")
 class DeliveryCommandAuthorizationIntegrationTest {
 
-    private static final int PORT = 9099;
     private static final long TIMEOUT_S = 20;
 
     private static Vertx vertx;
@@ -54,7 +53,7 @@ class DeliveryCommandAuthorizationIntegrationTest {
 
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
         vertx.deployVerticle(new DeliveryServiceController(
-                        deliveryService, authorizer, PORT, KafkaTestSupport.brokerAddress()))
+                        deliveryService, authorizer, 0, KafkaTestSupport.brokerAddress()))
                 .onComplete(ar -> deployed.complete(null));
         deployed.get(20, TimeUnit.SECONDS);
 

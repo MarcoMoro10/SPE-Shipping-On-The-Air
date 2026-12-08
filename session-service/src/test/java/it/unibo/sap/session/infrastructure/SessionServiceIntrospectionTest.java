@@ -24,7 +24,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 class SessionServiceIntrospectionTest {
 
     private static final String HOST = "localhost";
-    private static final int PORT = 9591;
+    private static int port;
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -36,9 +36,11 @@ class SessionServiceIntrospectionTest {
                 new FakeAccountService().withSuccessfulLogin("marco", "Secret#123", "acc-1", "SENDER"),
                 new InMemorySessionRepository());
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
-        vertx.deployVerticle(new SessionServiceController(service, PORT))
+        final var controller = new SessionServiceController(service, 0);
+        vertx.deployVerticle(controller)
                 .onComplete(ar -> deployed.complete(null));
         deployed.get(15, TimeUnit.SECONDS);
+        port = controller.port();
         webClient = WebClient.create(vertx);
     }
 
@@ -89,13 +91,13 @@ class SessionServiceIntrospectionTest {
 
     private JsonObject get(final String path) throws Exception {
         final CompletableFuture<JsonObject> done = new CompletableFuture<>();
-        webClient.get(PORT, HOST, path).send(ar -> complete(done, ar));
+        webClient.get(port, HOST, path).send(ar -> complete(done, ar));
         return done.get(15, TimeUnit.SECONDS);
     }
 
     private JsonObject post(final String path, final JsonObject body) throws Exception {
         final CompletableFuture<JsonObject> done = new CompletableFuture<>();
-        webClient.post(PORT, HOST, path).sendJsonObject(body, ar -> complete(done, ar));
+        webClient.post(port, HOST, path).sendJsonObject(body, ar -> complete(done, ar));
         return done.get(15, TimeUnit.SECONDS);
     }
 

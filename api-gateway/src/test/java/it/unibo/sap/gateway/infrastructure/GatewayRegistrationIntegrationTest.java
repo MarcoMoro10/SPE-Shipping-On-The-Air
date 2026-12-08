@@ -28,8 +28,8 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class GatewayRegistrationIntegrationTest {
 
     private static final String HOST = "localhost";
-    private static final int ACCOUNT_STUB_PORT = 9418;
-    private static final int GATEWAY_PORT = 9419;
+    private static int accountStubPort;
+    private static int gatewayPort;
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -72,26 +72,26 @@ class GatewayRegistrationIntegrationTest {
                                 .encode());
             }
         });
-        final CountDownLatch latch = new CountDownLatch(1);
-        vertx.createHttpServer().requestHandler(router).listen(ACCOUNT_STUB_PORT).onComplete(ar -> latch.countDown());
-        await(latch);
+        accountStubPort = vertx.createHttpServer().requestHandler(router).listen(0)
+                .toCompletionStage().toCompletableFuture().join().actualPort();
     }
 
     private static void startGateway() {
         final WebClient gatewayClient = WebClient.create(vertx);
         final AccountService accountProxy =
-                new AccountServiceProxy(gatewayClient, HOST, ACCOUNT_STUB_PORT);
+                new AccountServiceProxy(gatewayClient, HOST, accountStubPort);
         final SessionServiceProxy sessionProxy =
-                new SessionServiceProxy(gatewayClient, HOST, ACCOUNT_STUB_PORT);
+                new SessionServiceProxy(gatewayClient, HOST, accountStubPort);
         final DeliveryServiceProxy deliveryProxy = new DeliveryServiceProxy(
-                vertx, gatewayClient, sessionProxy, HOST, ACCOUNT_STUB_PORT, ACCOUNT_STUB_PORT,
+                vertx, gatewayClient, sessionProxy, HOST, accountStubPort, accountStubPort,
                 it.unibo.sap.gateway.support.KafkaTestSupport.brokerAddress());
         final var controller = new APIGatewayController(
-                accountProxy, deliveryProxy, sessionProxy, HOST, GATEWAY_PORT);
+                accountProxy, deliveryProxy, sessionProxy, HOST, 0);
 
         final CountDownLatch latch = new CountDownLatch(1);
         vertx.deployVerticle(controller).onComplete(ar -> latch.countDown());
         await(latch);
+        gatewayPort = controller.port();
     }
 
     @Test
@@ -122,7 +122,7 @@ class GatewayRegistrationIntegrationTest {
 
     private JsonObject register(final JsonObject body) throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.post(GATEWAY_PORT, HOST, "/api/v1/accounts").sendJsonObject(body, ar -> {
+        webClient.post(gatewayPort, HOST, "/api/v1/accounts").sendJsonObject(body, ar -> {
             if (ar.succeeded()) {
                 JsonObject parsed;
                 try {
