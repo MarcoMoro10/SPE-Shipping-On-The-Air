@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
  * i frame di tracking, ora tramite {@link KafkaTrackingSessionEventObserver}, sul topic Kafka
  * {@code delivery-tracking-{deliveryId}-internal-events}. Si verifica che il movimento a velocita'
  * costante emetta PIU' di un frame IN_PROGRESS (ciascuno con posizione) prima di DELIVERED (il drone
- * non si teletrasporta). Richiede un broker reale (skippato senza).
+ * non si teletrasporta). Richiede un broker reale.
  */
 @ExtendWith(VertxExtension.class)
 @Tag("integration")
@@ -63,8 +63,6 @@ class ScheduledDeliveryTrackingIntegrationTest {
     @Timeout(value = 30, timeUnit = TimeUnit.SECONDS)
     void scheduledDeliveryStartedByTheTimerPushesMultipleInProgressFramesBeforeDelivered(final Vertx vertx,
                                                                                          final VertxTestContext testContext) {
-        KafkaTestSupport.assumeBrokerReachable();
-
         final InMemoryDeliveryRepository deliveryRepository = new InMemoryDeliveryRepository();
         final TrackingSessionRegistry trackingRegistry = new InMemoryTrackingSessionRegistry();
         final GeocodingPort geocoding = new GeocodingService();

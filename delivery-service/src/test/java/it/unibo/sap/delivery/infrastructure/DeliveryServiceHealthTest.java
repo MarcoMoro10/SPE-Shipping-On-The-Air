@@ -38,7 +38,6 @@ class DeliveryServiceHealthTest {
 
     @BeforeAll
     static void startService() throws Exception {
-        KafkaTestSupport.assumeBrokerReachable();
         vertx = Vertx.vertx();
         final TrackingSessionRegistry trackingRegistry = new InMemoryTrackingSessionRegistry();
         fleetModule = new FleetModule(new InMemoryDroneRepository(), 0.01);
