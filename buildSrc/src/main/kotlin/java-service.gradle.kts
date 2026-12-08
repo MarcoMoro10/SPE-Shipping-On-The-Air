@@ -35,6 +35,7 @@ tasks.test {
     useJUnitPlatform {
         excludeTags("integration")
     }
+    maxParallelForks = (Runtime.getRuntime().availableProcessors() / 2).coerceAtLeast(1)
 }
 
 val integrationTest = tasks.register<Test>("integrationTest") {
