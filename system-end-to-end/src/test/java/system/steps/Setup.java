@@ -13,15 +13,19 @@ import java.util.regex.Pattern;
 /**
  * Base class for the end-to-end tests: brings the whole dockerized system up and exposes helpers to
  * poll health, scrape Prometheus metrics and manipulate the Docker network.
+ *
+ * <p>Host and published ports come from the {@code E2E_*} environment variables (defaults: the compose
+ * ones). The compose project is the one of {@code COMPOSE_PROJECT_NAME}, which docker compose reads
+ * itself: set it to run against an isolated stack such as {@code e2e-<run>} in CI.
  */
 public abstract class Setup {
 
-    public static final String HOST = "localhost";
-    public static final int GATEWAY_PORT = 8080;
-    public static final int GATEWAY_METRICS_PORT = 9401;
-    public static final int DELIVERY_METRICS_PORT = 9400;
-    public static final int DELIVERY_ADMIN_PORT = 9003;   // delivery admin HTTP, reachable bypassing the gateway
-    public static final String NETWORK_FILTER = "shipping_network";
+    public static final String HOST = env("E2E_HOST", "localhost");
+    public static final int GATEWAY_PORT = intEnv("E2E_GATEWAY_PORT", 8080);
+    public static final int GATEWAY_METRICS_PORT = intEnv("E2E_GATEWAY_METRICS_PORT", 9401);
+    public static final int DELIVERY_METRICS_PORT = intEnv("E2E_DELIVERY_METRICS_PORT", 9400);
+    // delivery admin HTTP, reachable bypassing the gateway
+    public static final int DELIVERY_ADMIN_PORT = intEnv("E2E_DELIVERY_ADMIN_PORT", 9003);
 
     public static final String ADMIN_USERNAME = "admin-1";
     public static final String ADMIN_PASSWORD = "Admin#123";
@@ -86,9 +90,10 @@ public abstract class Setup {
 
     private static void tearDownIfStarted() {
         if (startedByUs) {
-            System.out.println("[e2e] tearing down the system we started (docker compose down) ...");
+            // -v drops the volumes too: the next run starts from a clean state
+            System.out.println("[e2e] tearing down the system we started (docker compose down -v) ...");
             try {
-                runDocker(List.of("docker", "compose", "down"));
+                runDocker(List.of("docker", "compose", "down", "-v"));
             } catch (final RuntimeException ignored) {
                 // best-effort on JVM shutdown
             }
@@ -179,22 +184,27 @@ public abstract class Setup {
         }
     }
 
-    public static String dockerNetworkName() {
-        final String out = runDocker(List.of(
-                "docker", "network", "ls", "--filter", "name=" + NETWORK_FILTER, "--format", "{{.Name}}"));
-        final String name = out.strip().lines().findFirst().orElse("").strip();
-        if (name.isEmpty()) {
-            throw new IllegalStateException("Could not find a docker network matching name=" + NETWORK_FILTER);
+    /** The id of the running container of a compose service, in the current compose project. */
+    public static String containerOf(final String service) {
+        final String id = runDocker(List.of("docker", "compose", "ps", "-q", service)).strip();
+        if (id.isEmpty()) {
+            throw new IllegalStateException("No running container for the compose service " + service);
         }
-        return name;
+        return id;
+    }
+
+    public static String networkOf(final String container) {
+        return runDocker(List.of("docker", "inspect", "--format",
+                "{{range $name, $net := .NetworkSettings.Networks}}{{$name}}{{end}}", container)).strip();
     }
 
     public static void networkDisconnect(final String network, final String container) {
         runDocker(List.of("docker", "network", "disconnect", network, container));
     }
 
-    public static void networkConnect(final String network, final String container) {
-        runDocker(List.of("docker", "network", "connect", network, container));
+    /** Reconnects under the service name: without the alias the other services could not resolve it anymore. */
+    public static void networkConnect(final String network, final String container, final String service) {
+        runDocker(List.of("docker", "network", "connect", "--alias", service, network, container));
     }
 
     private static String runDocker(final List<String> command) {
@@ -220,6 +230,15 @@ public abstract class Setup {
             Thread.currentThread().interrupt();
             throw new RuntimeException("Interrupted while running: " + command, e);
         }
+    }
+
+    private static String env(final String name, final String fallback) {
+        final String value = System.getenv(name);
+        return value == null || value.isBlank() ? fallback : value;
+    }
+
+    private static int intEnv(final String name, final int fallback) {
+        return Integer.parseInt(env(name, String.valueOf(fallback)));
     }
 
     private static File repoRoot() {

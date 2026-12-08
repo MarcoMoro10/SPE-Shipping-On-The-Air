@@ -23,22 +23,24 @@ import static org.assertj.core.api.Assertions.assertThat;
  */
 class CircuitBreakerTest {
 
-    private static final String ACCOUNT_CONTAINER = "account-service";
+    private static final String ACCOUNT_SERVICE = "account-service";
     private static final HttpClient HTTP = HttpClient.newHttpClient();
     private static final AtomicInteger SEQ = new AtomicInteger();
 
+    private String container;
     private String network;
 
     @BeforeEach
     void systemUp() {
         Setup.ensureSystemUp();
-        network = Setup.dockerNetworkName();
+        container = Setup.containerOf(ACCOUNT_SERVICE);
+        network = Setup.networkOf(container);
     }
 
     @AfterEach
     void reconnectAccountService() {
         try {
-            Setup.networkConnect(network, ACCOUNT_CONTAINER);
+            Setup.networkConnect(network, container, ACCOUNT_SERVICE);
         } catch (final RuntimeException alreadyConnected) {
             // ignore: it was reconnected during the test
         }
@@ -51,7 +53,7 @@ class CircuitBreakerTest {
         assertThat(Setup.gatewayMetric("account_circuit_open"))
                 .as("circuit must be closed while the account-service is up").isEqualTo(0.0);
 
-        Setup.networkDisconnect(network, ACCOUNT_CONTAINER);
+        Setup.networkDisconnect(network, container);
 
         for (int i = 0; i < 15; i++) {
             register();
@@ -61,7 +63,7 @@ class CircuitBreakerTest {
                 () -> Setup.gatewayMetric("account_circuit_open") == 1.0, Duration.ofSeconds(90));
         assertThat(opened).as("the circuit must open after >50%% of registrations fail").isTrue();
 
-        Setup.networkConnect(network, ACCOUNT_CONTAINER);
+        Setup.networkConnect(network, container, ACCOUNT_SERVICE);
         final boolean reclosed = pollUntil(() -> {
             register();
             return Setup.gatewayMetric("account_circuit_open") == 0.0;
