@@ -19,13 +19,17 @@ public class FleetMonitoringController extends AbstractVerticle implements Input
 
     private final DeliveryService deliveryService;
     private final RequestAuthorizer authorizer;
-    private final int port;
+    private int port;
 
     public FleetMonitoringController(final DeliveryService deliveryService,
                                      final RequestAuthorizer authorizer, final int port) {
         this.deliveryService = deliveryService;
         this.authorizer = authorizer;
         this.port = port;
+    }
+
+    public int port() {
+        return port;
     }
 
     @Override
@@ -42,6 +46,7 @@ public class FleetMonitoringController extends AbstractVerticle implements Input
                 .requestHandler(router)
                 .listen(port, http -> {
                     if (http.succeeded()) {
+                        port = http.result().actualPort();
                         System.out.println("fleet-monitoring (admin) ready - port: " + port);
                         startPromise.complete();
                     } else {

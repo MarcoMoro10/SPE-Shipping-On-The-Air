@@ -21,7 +21,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class AccountServiceHealthTest {
 
     private static final String HOST = "localhost";
-    private static final int PORT = 9096;
+    private static int port;
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -30,10 +30,11 @@ class AccountServiceHealthTest {
     static void startService() throws Exception {
         vertx = Vertx.vertx();
         final var controller = new AccountServiceController(
-                new AccountServiceImpl(new InMemoryAccountRepository()), PORT);
+                new AccountServiceImpl(new InMemoryAccountRepository()), 0);
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
         vertx.deployVerticle(controller).onComplete(ar -> deployed.complete(null));
         deployed.get(15, TimeUnit.SECONDS);
+        port = controller.port();
         webClient = WebClient.create(vertx);
     }
 
@@ -49,7 +50,7 @@ class AccountServiceHealthTest {
     @Test
     void healthEndpointReportsUp() throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(PORT, HOST, "/api/v1/health").send(ar -> {
+        webClient.get(port, HOST, "/api/v1/health").send(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())

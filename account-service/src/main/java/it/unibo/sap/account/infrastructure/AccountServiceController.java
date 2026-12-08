@@ -14,11 +14,15 @@ import it.unibo.sap.common.hexagonal.InputAdapter;
 public class AccountServiceController extends AbstractVerticle implements InputAdapter {
 
     private final AccountService accountService;
-    private final int port;
+    private int port;
 
     public AccountServiceController(final AccountService accountService, final int port) {
         this.accountService = accountService;
         this.port = port;
+    }
+
+    public int port() {
+        return port;
     }
 
     @Override
@@ -34,6 +38,7 @@ public class AccountServiceController extends AbstractVerticle implements InputA
                 .requestHandler(router)
                 .listen(port, http -> {
                     if (http.succeeded()) {
+                        port = http.result().actualPort();
                         System.out.println("account-service ready - port: " + port);
                         startPromise.complete();
                     } else {

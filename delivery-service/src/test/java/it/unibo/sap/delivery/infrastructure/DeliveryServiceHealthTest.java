@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class DeliveryServiceHealthTest {
 
     private static final String HOST = "localhost";
-    private static final int PORT = 9097;
+    private static int port;
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -46,9 +46,11 @@ class DeliveryServiceHealthTest {
 
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
         final RequestAuthorizer authorizer = new RequestAuthorizer(new FakeSessionValidator());
-        vertx.deployVerticle(new DeliveryServiceController(deliveryService, authorizer, PORT, KafkaTestSupport.brokerAddress()))
+        final var controller = new DeliveryServiceController(deliveryService, authorizer, 0, KafkaTestSupport.brokerAddress());
+        vertx.deployVerticle(controller)
                 .onComplete(ar -> deployed.complete(null));
         deployed.get(15, TimeUnit.SECONDS);
+        port = controller.port();
         webClient = WebClient.create(vertx);
     }
 
@@ -67,7 +69,7 @@ class DeliveryServiceHealthTest {
     @Test
     void healthEndpointReportsUp() throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(PORT, HOST, "/api/v1/health").send(ar -> {
+        webClient.get(port, HOST, "/api/v1/health").send(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())

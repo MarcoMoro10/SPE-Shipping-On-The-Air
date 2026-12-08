@@ -31,8 +31,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class PrometheusGatewayMetricsTest {
 
     private static final String HOST = "localhost";
-    private static final int GW_PORT = 9413;
-    private static final int GW_METRICS_PORT = 9414;
+    private static int gwPort;
     private static final int DEAD_PORT = 65000;
 
     private static Vertx vertx;
@@ -42,7 +41,7 @@ class PrometheusGatewayMetricsTest {
     @BeforeAll
     static void setUp() {
         vertx = Vertx.vertx();
-        observer = new PrometheusControllerObserver(new PrometheusRegistry(), GW_METRICS_PORT);
+        observer = new PrometheusControllerObserver(new PrometheusRegistry(), 0);
         final AccountService accountProxy =
                 new AccountServiceProxy(WebClient.create(vertx), HOST, DEAD_PORT);
         final SessionServiceProxy sessionProxy =
@@ -51,11 +50,12 @@ class PrometheusGatewayMetricsTest {
                 vertx, WebClient.create(vertx), sessionProxy, HOST, DEAD_PORT, DEAD_PORT,
                 it.unibo.sap.gateway.support.KafkaTestSupport.brokerAddress());
         final var controller = new APIGatewayController(
-                accountProxy, deliveryProxy, sessionProxy, HOST, GW_PORT, observer);
+                accountProxy, deliveryProxy, sessionProxy, HOST, 0, observer);
 
         final CountDownLatch latch = new CountDownLatch(1);
         vertx.deployVerticle(controller).onComplete(ar -> latch.countDown());
         await(latch);
+        gwPort = controller.port();
         webClient = WebClient.create(vertx);
     }
 
@@ -76,7 +76,7 @@ class PrometheusGatewayMetricsTest {
         final double before = metric("rest_requests");
 
         final CompletableFuture<Integer> done = new CompletableFuture<>();
-        webClient.post(GW_PORT, HOST, "/api/v1/login")
+        webClient.post(gwPort, HOST, "/api/v1/login")
                 .sendJsonObject(new io.vertx.core.json.JsonObject()
                                 .put("username", "nobody").put("password", "x"),
                         ar -> done.complete(ar.succeeded() ? ar.result().statusCode() : -1));
@@ -89,7 +89,7 @@ class PrometheusGatewayMetricsTest {
 
     private static double metric(final String name) throws Exception {
         final HttpResponse<String> resp = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + GW_METRICS_PORT + "/metrics")).build(),
+                HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
                 HttpResponse.BodyHandlers.ofString());
         final Matcher m = Pattern.compile(
                         "(?m)^" + Pattern.quote(name) + "(?:_total)?(?:\\{[^}]*\\})?\\s+([-0-9.eE+]+)$")

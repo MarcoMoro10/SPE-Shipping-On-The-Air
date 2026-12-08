@@ -26,7 +26,7 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
     private final DeliveryServiceProxy deliveryServiceProxy;
     private final SessionServiceProxy sessionServiceProxy;
     private final String publicHost;
-    private final int port;
+    private int port;
     private final ControllerObserver observer;
 
     public APIGatewayController(final AccountService accountServiceProxy,
@@ -52,6 +52,10 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
         this.observer = observer;
     }
 
+    public int port() {
+        return port;
+    }
+
     @Override
     public void start(final Promise<Void> startPromise) {
         final Router router = Router.router(vertx);
@@ -74,6 +78,7 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
         server.requestHandler(router)
                 .listen(port, http -> {
                     if (http.succeeded()) {
+                        port = http.result().actualPort();
                         System.out.println("api-gateway ready - port: " + port);
                         startPromise.complete();
                     } else {

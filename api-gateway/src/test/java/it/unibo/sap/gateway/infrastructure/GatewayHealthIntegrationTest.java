@@ -31,10 +31,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 class GatewayHealthIntegrationTest {
 
     private static final String HOST = "localhost";
-    private static final int ACCOUNT_STUB_PORT = 9406;
-    private static final int DELIVERY_STUB_PORT = 9407;
-    private static final int GATEWAY_PORT = 9408;
-    private static final int SESSION_STUB_PORT = 9409;
+    private static int accountStubPort;
+    private static int deliveryStubPort;
+    private static int gatewayPort;
+    private static int sessionStubPort;
 
     private static final AtomicBoolean deliveryHealthy = new AtomicBoolean(true);
 
@@ -44,9 +44,9 @@ class GatewayHealthIntegrationTest {
     @BeforeAll
     static void startSystem() {
         vertx = Vertx.vertx();
-        startStubHealthServer(ACCOUNT_STUB_PORT, () -> true);
-        startStubHealthServer(DELIVERY_STUB_PORT, deliveryHealthy::get);
-        startStubHealthServer(SESSION_STUB_PORT, () -> true);
+        accountStubPort = startStubHealthServer(() -> true);
+        deliveryStubPort = startStubHealthServer(deliveryHealthy::get);
+        sessionStubPort = startStubHealthServer(() -> true);
         startGateway();
         webClient = WebClient.create(vertx);
     }
@@ -60,7 +60,7 @@ class GatewayHealthIntegrationTest {
         }
     }
 
-    private static void startStubHealthServer(final int port, final java.util.function.BooleanSupplier healthy) {
+    private static int startStubHealthServer(final java.util.function.BooleanSupplier healthy) {
         final Router router = Router.router(vertx);
         router.get("/api/v1/health").handler(ctx -> {
             if (healthy.getAsBoolean()) {
@@ -70,26 +70,26 @@ class GatewayHealthIntegrationTest {
                 ctx.response().setStatusCode(503).end();
             }
         });
-        final CountDownLatch latch = new CountDownLatch(1);
-        vertx.createHttpServer().requestHandler(router).listen(port).onComplete(ar -> latch.countDown());
-        await(latch);
+        return vertx.createHttpServer().requestHandler(router).listen(0)
+                .toCompletionStage().toCompletableFuture().join().actualPort();
     }
 
     private static void startGateway() {
         final WebClient gatewayClient = WebClient.create(vertx);
         final AccountService accountProxy =
-                new AccountServiceProxy(gatewayClient, HOST, ACCOUNT_STUB_PORT);
+                new AccountServiceProxy(gatewayClient, HOST, accountStubPort);
         final SessionServiceProxy sessionProxy =
-                new SessionServiceProxy(gatewayClient, HOST, SESSION_STUB_PORT);
+                new SessionServiceProxy(gatewayClient, HOST, sessionStubPort);
         final DeliveryServiceProxy deliveryProxy = new DeliveryServiceProxy(
-                vertx, gatewayClient, sessionProxy, HOST, DELIVERY_STUB_PORT, DELIVERY_STUB_PORT,
+                vertx, gatewayClient, sessionProxy, HOST, deliveryStubPort, deliveryStubPort,
                 it.unibo.sap.gateway.support.KafkaTestSupport.brokerAddress());
         final var controller = new APIGatewayController(
-                accountProxy, deliveryProxy, sessionProxy, HOST, GATEWAY_PORT);
+                accountProxy, deliveryProxy, sessionProxy, HOST, 0);
 
         final CountDownLatch latch = new CountDownLatch(1);
         vertx.deployVerticle(controller).onComplete(ar -> latch.countDown());
         await(latch);
+        gatewayPort = controller.port();
     }
 
     @Test
@@ -121,7 +121,7 @@ class GatewayHealthIntegrationTest {
     void livenessIs200EvenWhenADependencyIsDown() throws Exception {
         deliveryHealthy.set(false);
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(GATEWAY_PORT, HOST, "/api/v1/health/live").send(ar -> {
+        webClient.get(gatewayPort, HOST, "/api/v1/health/live").send(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())
@@ -138,7 +138,7 @@ class GatewayHealthIntegrationTest {
 
     private JsonObject getGatewayHealth() throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(GATEWAY_PORT, HOST, "/api/v1/health").send(ar -> {
+        webClient.get(gatewayPort, HOST, "/api/v1/health").send(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())

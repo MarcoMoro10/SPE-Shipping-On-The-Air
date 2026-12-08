@@ -47,7 +47,11 @@ public class PrometheusControllerObserver implements ControllerObserver, OutputA
         } catch (final IOException e) {
             throw new UncheckedIOException("Failed to start gateway metrics server on port " + metricsPort, e);
         }
-        System.out.println("api-gateway metrics ready - port: " + metricsPort);
+        System.out.println("api-gateway metrics ready - port: " + server.getPort());
+    }
+
+    public int metricsPort() {
+        return server.getPort();
     }
 
     @Override

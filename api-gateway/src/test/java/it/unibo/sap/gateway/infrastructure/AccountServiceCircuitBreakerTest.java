@@ -36,8 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class AccountServiceCircuitBreakerTest {
 
     private static final String HOST = "localhost";
-    private static final int STUB_PORT = 9416;
-    private static final int METRICS_PORT = 9417;
+    private static int stubPort;
     private static final long OPEN_TIMEOUT_MS = 500;
 
     private static Vertx vertx;
@@ -71,11 +70,10 @@ class AccountServiceCircuitBreakerTest {
         router.get("/api/v1/health").handler(ctx ->
                 ctx.response().setStatusCode(serviceUp ? 200 : 503).end());
 
-        final CountDownLatch latch = new CountDownLatch(1);
-        vertx.createHttpServer().requestHandler(router).listen(STUB_PORT).onComplete(ar -> latch.countDown());
-        await(latch);
+        stubPort = vertx.createHttpServer().requestHandler(router).listen(0)
+                .toCompletionStage().toCompletableFuture().join().actualPort();
 
-        observer = new PrometheusControllerObserver(new PrometheusRegistry(), METRICS_PORT);
+        observer = new PrometheusControllerObserver(new PrometheusRegistry(), 0);
         webClient = WebClient.create(vertx);
     }
 
@@ -96,7 +94,7 @@ class AccountServiceCircuitBreakerTest {
         serviceRejectsRegistration = false;
         breaker = new CircuitBreaker(20, 5, 0.5, OPEN_TIMEOUT_MS, System::currentTimeMillis);
         breaker.setOnStateChange(observer::setAccountCircuitOpen);
-        proxy = new AccountServiceProxy(webClient, HOST, STUB_PORT, breaker);
+        proxy = new AccountServiceProxy(webClient, HOST, stubPort, breaker);
     }
 
     @Test
@@ -166,7 +164,7 @@ class AccountServiceCircuitBreakerTest {
     private static double metric(final String name) {
         try {
             final HttpResponse<String> resp = HttpClient.newHttpClient().send(
-                    HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + METRICS_PORT + "/metrics")).build(),
+                    HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
                     HttpResponse.BodyHandlers.ofString());
             final Matcher m = Pattern.compile(
                             "(?m)^" + Pattern.quote(name) + "(?:\\{[^}]*\\})?\\s+([-0-9.eE+]+)$")

@@ -14,11 +14,15 @@ import it.unibo.sap.session.domain.SessionId;
 public class SessionServiceController extends AbstractVerticle implements InputAdapter {
 
     private final SessionService sessionService;
-    private final int port;
+    private int port;
 
     public SessionServiceController(final SessionService sessionService, final int port) {
         this.sessionService = sessionService;
         this.port = port;
+    }
+
+    public int port() {
+        return port;
     }
 
     @Override
@@ -33,6 +37,7 @@ public class SessionServiceController extends AbstractVerticle implements InputA
                 .requestHandler(router)
                 .listen(port, http -> {
                     if (http.succeeded()) {
+                        port = http.result().actualPort();
                         System.out.println("session-service ready - port: " + port);
                         startPromise.complete();
                     } else {

@@ -32,8 +32,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 class TrackingAuthorizationIntegrationTest {
 
     private static final String HOST = "localhost";
-    private static final int SESSION_STUB_PORT = 9420;
-    private static final int GATEWAY_PORT = 9421;
+    private static int sessionStubPort;
+    private static int gatewayPort;
     private static final String DELIVERY_ID = "DLV-7";
     private static final String TRACKING_SESSION_ID = "DLV-7-TRK";
     private static final String OWNER_SESSION = "sess-owner";        // -> acc-owner (the owner)
@@ -49,17 +49,18 @@ class TrackingAuthorizationIntegrationTest {
         startSessionStub();
 
         final WebClient webClient = WebClient.create(vertx);
-        final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, SESSION_STUB_PORT);
+        final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, sessionStubPort);
         deliveryProxy = new DeliveryServiceProxy(
-                vertx, webClient, sessionProxy, HOST, SESSION_STUB_PORT, SESSION_STUB_PORT, KafkaTestSupport.brokerAddress());
+                vertx, webClient, sessionProxy, HOST, sessionStubPort, sessionStubPort, KafkaTestSupport.brokerAddress());
         deliveryProxy.rememberTrackedDelivery(TRACKING_SESSION_ID, DELIVERY_ID, "acc-owner");
 
         final CountDownLatch deployed = new CountDownLatch(1);
-        vertx.deployVerticle(new APIGatewayController(
-                        new AccountServiceProxy(webClient, HOST, SESSION_STUB_PORT),
-                        deliveryProxy, sessionProxy, HOST, GATEWAY_PORT))
-                .onComplete(ar -> deployed.countDown());
+        final var controller = new APIGatewayController(
+                new AccountServiceProxy(webClient, HOST, sessionStubPort),
+                deliveryProxy, sessionProxy, HOST, 0);
+        vertx.deployVerticle(controller).onComplete(ar -> deployed.countDown());
         await(deployed);
+        gatewayPort = controller.port();
 
         wsClient = vertx.createWebSocketClient();
     }
@@ -90,16 +91,15 @@ class TrackingAuthorizationIntegrationTest {
                         .end(new JsonObject().put("accountId", account).put("role", "SENDER").encode());
             }
         });
-        final CountDownLatch latch = new CountDownLatch(1);
-        vertx.createHttpServer().requestHandler(router).listen(SESSION_STUB_PORT).onComplete(ar -> latch.countDown());
-        await(latch);
+        sessionStubPort = vertx.createHttpServer().requestHandler(router).listen(0)
+                .toCompletionStage().toCompletableFuture().join().actualPort();
     }
 
     @Test
     void aHandshakeWithoutIdentityIsRejectedAndNoKafkaChannelIsOpened() throws Exception {
         final int before = deliveryProxy.eventChannelsOpened.get();
         final CompletableFuture<Void> connected = new CompletableFuture<>();
-        wsClient.connect(GATEWAY_PORT, HOST, "/api/v1/track/" + TRACKING_SESSION_ID)   // no ?sessionId
+        wsClient.connect(gatewayPort, HOST, "/api/v1/track/" + TRACKING_SESSION_ID)   // no ?sessionId
                 .onSuccess(ws -> connected.complete(null))
                 .onFailure(connected::completeExceptionally);
 
@@ -114,7 +114,7 @@ class TrackingAuthorizationIntegrationTest {
         final int before = deliveryProxy.eventChannelsOpened.get();
         final AtomicBoolean closed = new AtomicBoolean(false);
         final CompletableFuture<Void> done = new CompletableFuture<>();
-        wsClient.connect(GATEWAY_PORT, HOST, "/api/v1/track/" + TRACKING_SESSION_ID + "?sessionId=" + INTRUDER_SESSION)
+        wsClient.connect(gatewayPort, HOST, "/api/v1/track/" + TRACKING_SESSION_ID + "?sessionId=" + INTRUDER_SESSION)
                 .onSuccess(ws -> {
                     ws.closeHandler(v -> {
                         closed.set(true);
@@ -135,7 +135,7 @@ class TrackingAuthorizationIntegrationTest {
     void theOwnerOpensExactlyOneRelayChannel() throws Exception {
         final int before = deliveryProxy.eventChannelsOpened.get();
         final CompletableFuture<Void> connected = new CompletableFuture<>();
-        wsClient.connect(GATEWAY_PORT, HOST, "/api/v1/track/" + TRACKING_SESSION_ID + "?sessionId=" + OWNER_SESSION)
+        wsClient.connect(gatewayPort, HOST, "/api/v1/track/" + TRACKING_SESSION_ID + "?sessionId=" + OWNER_SESSION)
                 .onSuccess(ws -> {
                     ws.writeTextMessage(new JsonObject().put("deliveryId", DELIVERY_ID).encode());
                     connected.complete(null);

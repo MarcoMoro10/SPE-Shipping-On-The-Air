@@ -30,7 +30,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Tag("integration")
 class DeliveryServiceProxyIntegrationTest {
 
-    private static final int ADMIN_STUB_PORT = 9402;
+    private static int adminStubPort;
     private static final String HOST = "localhost";
 
     private static Vertx vertx;
@@ -58,14 +58,13 @@ class DeliveryServiceProxyIntegrationTest {
                         .end(new JsonObject()
                                 .put("accountId", "acc-" + ctx.pathParam("sessionId"))
                                 .put("role", "SENDER").encode()));
-        final CountDownLatch latch = new CountDownLatch(1);
-        vertx.createHttpServer().requestHandler(router).listen(ADMIN_STUB_PORT).onComplete(ar -> latch.countDown());
-        await(latch);
+        adminStubPort = vertx.createHttpServer().requestHandler(router).listen(0)
+                .toCompletionStage().toCompletableFuture().join().actualPort();
 
         webClient = WebClient.create(vertx);
-        final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, ADMIN_STUB_PORT);
+        final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, adminStubPort);
         proxy = new DeliveryServiceProxy(
-                vertx, webClient, sessionProxy, HOST, ADMIN_STUB_PORT, ADMIN_STUB_PORT,
+                vertx, webClient, sessionProxy, HOST, adminStubPort, adminStubPort,
                 KafkaTestSupport.brokerAddress());
 
        try {

@@ -47,7 +47,7 @@ public class DeliveryServiceController extends AbstractVerticle implements Input
 
     private final DeliveryService deliveryService;
     private final RequestAuthorizer authorizer;
-    private final int port;
+    private int port;
     private final String eventChannelsLocation;
 
     private WorkerExecutor commandExecutor;
@@ -75,6 +75,10 @@ public class DeliveryServiceController extends AbstractVerticle implements Input
         this.eventChannelsLocation = eventChannelsLocation;
     }
 
+    public int port() {
+        return port;
+    }
+
     @Override
     public void start(final Promise<Void> startPromise) {
         commandExecutor = vertx.createSharedWorkerExecutor(DOMAIN_COMMAND_EXECUTOR, 1);
@@ -92,7 +96,9 @@ public class DeliveryServiceController extends AbstractVerticle implements Input
         router.get("/api/v1/health").handler(this::handleHealth);
         final var server = vertx.createHttpServer();
 
-        final Future<Void> httpReady = server.requestHandler(router).listen(port).mapEmpty();
+        final Future<Void> httpReady = server.requestHandler(router).listen(port)
+                .onSuccess(http -> port = http.actualPort())
+                .mapEmpty();
         final Future<Void> kafkaReady = Future.all(
                 createIn.init(this::onCreateRequest),
                 cancelIn.init(this::onCancelRequest),
