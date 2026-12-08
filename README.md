@@ -37,10 +37,10 @@ Prometheus is at <http://localhost:9090>.
 
 ```bash
 minikube start
-minikube image build -t account-service ./account-service
-minikube image build -t session-service ./session-service
-minikube image build -t delivery-service ./delivery-service
-minikube image build -t api-gateway ./api-gateway
+minikube image build -t account-service -f account-service/Dockerfile .
+minikube image build -t session-service -f session-service/Dockerfile .
+minikube image build -t delivery-service -f delivery-service/Dockerfile .
+minikube image build -t api-gateway -f api-gateway/Dockerfile .
 kubectl apply -f kubernetes/
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
