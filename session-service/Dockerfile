@@ -1,7 +1,13 @@
-FROM maven:3.9.11-eclipse-temurin-25 AS build
+FROM gradle:9.9.3-jdk25 AS build
+WORKDIR /src
+COPY . .
+RUN gradle :session-service:shadowJar --no-daemon
+
+FROM eclipse-temurin:25-jre
 ENV TZ="Europe/Rome"
+RUN useradd --system app
 WORKDIR /project
-COPY . /project/
-RUN mvn clean package -Dmaven.test.skip=true
+COPY --from=build /src/session-service/build/libs/session-service.jar .
+USER app
 EXPOSE 9001
-CMD ["java", "-jar", "target/session-service.jar"]
+CMD ["java", "-jar", "session-service.jar"]
