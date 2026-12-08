@@ -32,7 +32,27 @@ dependencyLocking {
 }
 
 tasks.test {
-    useJUnitPlatform()
+    useJUnitPlatform {
+        excludeTags("integration")
+    }
+}
+
+val integrationTest = tasks.register<Test>("integrationTest") {
+    description = "Runs the tests tagged integration (they need Docker)."
+    group = LifecycleBasePlugin.VERIFICATION_GROUP
+    testClassesDirs = sourceSets.test.get().output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform {
+        includeTags("integration")
+        // the Cucumber suites are component tests: filtered by tag they find no scenario and fail
+        excludeEngines("junit-platform-suite")
+    }
+    failOnNoDiscoveredTests = false
+    shouldRunAfter(tasks.test)
+}
+
+tasks.check {
+    dependsOn(integrationTest)
 }
 
 // without a classifier the thin jar would get the fat jar's name while the version is unspecified

@@ -10,6 +10,7 @@ import it.unibo.sap.gateway.support.FakeDeliveryKafka;
 import it.unibo.sap.gateway.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.Optional;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * canali Kafka e mappi le risposte approved/rejected (errorType -> statusCode). L'admin (viewFleet)
  * resta HTTP verso uno stub. Richiede un broker reale (skippato senza).
  */
+@Tag("integration")
 class DeliveryServiceProxyIntegrationTest {
 
     private static final int ADMIN_STUB_PORT = 9402;

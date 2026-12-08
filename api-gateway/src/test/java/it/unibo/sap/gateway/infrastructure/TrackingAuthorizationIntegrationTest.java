@@ -8,6 +8,7 @@ import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.handler.BodyHandler;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.concurrent.CompletableFuture;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * this class focuses on the gate. The core, non-negotiable assertion is that a rejected handshake NEVER
  * opens the Kafka relay channel ({@code createAnEventChannel} is not invoked).
  */
+@Tag("integration")
 class TrackingAuthorizationIntegrationTest {
 
     private static final String HOST = "localhost";

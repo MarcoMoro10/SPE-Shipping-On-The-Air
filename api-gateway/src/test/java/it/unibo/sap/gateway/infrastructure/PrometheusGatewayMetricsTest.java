@@ -6,6 +6,7 @@ import io.vertx.ext.web.client.WebClient;
 import it.unibo.sap.gateway.application.AccountService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.net.URI;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * to a {@link PrometheusControllerObserver} with its own registry (test isolation) and a dedicated
  * metrics port. The downstream proxies point at a dead port, so health resolves fast (DOWN → still 200).
  */
+@Tag("integration")
 class PrometheusGatewayMetricsTest {
 
     private static final String HOST = "localhost";

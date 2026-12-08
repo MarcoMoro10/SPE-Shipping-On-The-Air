@@ -8,6 +8,7 @@ import io.vertx.ext.web.client.WebClient;
 import it.unibo.sap.gateway.application.AccountService;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
+import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
 import java.util.HashMap;
@@ -26,6 +27,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
  * autoheal/compose: it always answers 200 without touching the downstreams, so a down dependency never
  * triggers a restart of the gateway (which is not the faulty component).
  */
+@Tag("integration")
 class GatewayHealthIntegrationTest {
 
     private static final String HOST = "localhost";
