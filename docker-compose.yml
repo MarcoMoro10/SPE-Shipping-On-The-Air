@@ -30,7 +30,8 @@ services:
 
   account-service:
     build:
-      context: ./account-service
+      context: .
+      dockerfile: account-service/Dockerfile
     image: account-service
     container_name: account-service
     networks: [shipping_network]
@@ -45,7 +46,8 @@ services:
 
   session-service:
     build:
-      context: ./session-service
+      context: .
+      dockerfile: session-service/Dockerfile
     image: session-service
     container_name: session-service
     networks: [shipping_network]
@@ -60,7 +62,8 @@ services:
 
   delivery-service:
     build:
-      context: ./delivery-service
+      context: .
+      dockerfile: delivery-service/Dockerfile
     image: delivery-service
     container_name: delivery-service
     networks: [shipping_network]
@@ -83,7 +86,8 @@ services:
 
   api-gateway:
     build:
-      context: ./api-gateway
+      context: .
+      dockerfile: api-gateway/Dockerfile
     image: api-gateway
     container_name: api-gateway
     networks: [shipping_network]
