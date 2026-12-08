@@ -8,6 +8,7 @@ dependencyResolutionManagement {
 }
 
 include(
+    "commons",
     "account-service",
     "session-service",
     "delivery-service",
