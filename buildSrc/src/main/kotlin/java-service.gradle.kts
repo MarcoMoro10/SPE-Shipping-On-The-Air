@@ -3,6 +3,8 @@ plugins {
     id("com.gradleup.shadow")
 }
 
+version = rootProject.version
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
