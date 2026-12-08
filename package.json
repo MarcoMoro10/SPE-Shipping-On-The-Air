@@ -2,6 +2,9 @@
   "name": "spe-shipping-on-the-air",
   "private": true,
   "license": "Apache-2.0",
+  "scripts": {
+    "prepare": "husky"
+  },
   "devDependencies": {
     "@commitlint/cli": "^21.3.0",
     "@commitlint/config-conventional": "^21.3.0",
