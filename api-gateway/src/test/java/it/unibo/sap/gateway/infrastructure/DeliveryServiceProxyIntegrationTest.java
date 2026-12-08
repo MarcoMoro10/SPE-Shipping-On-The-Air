@@ -25,7 +25,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * Integration test (Kafka) del {@link DeliveryServiceProxy} contro un finto delivery-service lato Kafka
  * ({@link FakeDeliveryKafka}): verifica che il proxy traduca create/get/cancel in request/reply sui
  * canali Kafka e mappi le risposte approved/rejected (errorType -> statusCode). L'admin (viewFleet)
- * resta HTTP verso uno stub. Richiede un broker reale (skippato senza).
+ * resta HTTP verso uno stub. Richiede un broker reale.
  */
 @Tag("integration")
 class DeliveryServiceProxyIntegrationTest {
@@ -41,7 +41,6 @@ class DeliveryServiceProxyIntegrationTest {
 
     @BeforeAll
     static void startStub() {
-        KafkaTestSupport.assumeBrokerReachable();
         vertx = Vertx.vertx();
 
         new FakeDeliveryKafka(vertx);

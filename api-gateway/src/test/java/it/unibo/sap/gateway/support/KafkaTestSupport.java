@@ -5,10 +5,8 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.kafka.client.consumer.KafkaConsumer;
 import io.vertx.kafka.client.producer.KafkaProducer;
 import io.vertx.kafka.client.producer.KafkaProducerRecord;
-import org.junit.jupiter.api.Assumptions;
+import org.testcontainers.kafka.ConfluentKafkaContainer;
 
-import java.net.InetSocketAddress;
-import java.net.Socket;
 import java.time.Instant;
 import java.util.HashMap;
 import java.util.Map;
@@ -16,30 +14,22 @@ import java.util.UUID;
 import java.util.function.Consumer;
 
 /**
- * Helper per i test di integrazione del gateway che richiedono un broker Kafka reale.
- * {@link #assumeBrokerReachable()} salta (JUnit assumption) il test se il broker non e' raggiungibile,
- * cosi' {@code mvn test} locale resta verde e i test Kafka girano solo nel compose di test.
+ * Helper per i test di integrazione del gateway che richiedono un broker Kafka reale: un container
+ * Testcontainers condiviso dalla JVM, avviato al primo uso e rimosso da Testcontainers quando la JVM termina.
  */
 public final class KafkaTestSupport {
+
+    private static final ConfluentKafkaContainer KAFKA = new ConfluentKafkaContainer("confluentinc/cp-kafka:7.5.3");
+
+    static {
+        KAFKA.start();
+    }
 
     private KafkaTestSupport() {
     }
 
     public static String brokerAddress() {
-        final String v = System.getenv("EV_CHANNELS_LOCATION");
-        return (v == null || v.isBlank()) ? "localhost:29092" : v;
-    }
-
-    public static void assumeBrokerReachable() {
-        final String addr = brokerAddress();
-        final String[] hp = addr.split(":");
-        final String host = hp[0];
-        final int port = hp.length > 1 ? Integer.parseInt(hp[1].trim()) : 9092;
-        try (Socket s = new Socket()) {
-            s.connect(new InetSocketAddress(host, port), 1500);
-        } catch (final Exception unreachable) {
-            Assumptions.abort("Kafka broker not reachable at " + addr + " — skipping Kafka integration test");
-        }
+        return KAFKA.getBootstrapServers();
     }
 
     public static KafkaProducer<String, String> producer(final Vertx vertx) {

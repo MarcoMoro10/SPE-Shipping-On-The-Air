@@ -12,4 +12,5 @@ dependencies {
     implementation(libs.vertx.kafka.client)
     implementation(libs.jackson.databind)
     implementation(libs.bundles.prometheus)
+    testImplementation(libs.testcontainers.kafka)
 }

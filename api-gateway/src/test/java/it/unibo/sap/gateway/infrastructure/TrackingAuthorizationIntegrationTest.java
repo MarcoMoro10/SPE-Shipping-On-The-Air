@@ -6,6 +6,7 @@ import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.Router;
 import io.vertx.ext.web.client.WebClient;
 import io.vertx.ext.web.handler.BodyHandler;
+import it.unibo.sap.gateway.support.KafkaTestSupport;
 import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Tag;
@@ -50,7 +51,7 @@ class TrackingAuthorizationIntegrationTest {
         final WebClient webClient = WebClient.create(vertx);
         final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, SESSION_STUB_PORT);
         deliveryProxy = new DeliveryServiceProxy(
-                vertx, webClient, sessionProxy, HOST, SESSION_STUB_PORT, SESSION_STUB_PORT, "localhost:59092");
+                vertx, webClient, sessionProxy, HOST, SESSION_STUB_PORT, SESSION_STUB_PORT, KafkaTestSupport.brokerAddress());
         deliveryProxy.rememberTrackedDelivery(TRACKING_SESSION_ID, DELIVERY_ID, "acc-owner");
 
         final CountDownLatch deployed = new CountDownLatch(1);
