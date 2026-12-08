@@ -41,7 +41,6 @@ class ArrivalTerminalFrameIntegrationTest {
 
     @BeforeAll
     static void startService() {
-        KafkaTestSupport.assumeBrokerReachable();
         vertx = Vertx.vertx();
         final InMemoryDeliveryRepository repository = new InMemoryDeliveryRepository();
         final TrackingSessionRegistry trackingRegistry = new InMemoryTrackingSessionRegistry();

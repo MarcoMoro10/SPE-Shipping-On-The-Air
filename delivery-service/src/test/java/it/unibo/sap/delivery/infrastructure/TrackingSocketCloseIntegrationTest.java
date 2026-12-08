@@ -29,7 +29,6 @@ class TrackingSocketCloseIntegrationTest {
 
     @BeforeAll
     static void start() {
-        KafkaTestSupport.assumeBrokerReachable();
         vertx = Vertx.vertx();
     }
 

@@ -8,6 +8,7 @@ assertj = "3.27.3"
 prometheus = "1.3.3"
 shadow = "9.6.1"
 gitSemVer = "7.3.0"
+testcontainers = "2.0.5"
 
 [libraries]
 vertx-core = { module = "io.vertx:vertx-core", version.ref = "vertx" }
@@ -21,6 +22,7 @@ prometheus-metrics-instrumentation-jvm = { module = "io.prometheus:prometheus-me
 prometheus-metrics-exporter-httpserver = { module = "io.prometheus:prometheus-metrics-exporter-httpserver", version.ref = "prometheus" }
 archunit-junit5 = { module = "com.tngtech.archunit:archunit-junit5", version.ref = "archunit" }
 assertj-core = { module = "org.assertj:assertj-core", version.ref = "assertj" }
+testcontainers-kafka = { module = "org.testcontainers:testcontainers-kafka", version.ref = "testcontainers" }
 # versions of the entries below come from the BOMs (junit-platform-* is 1.x, not 5.x).
 # junit is 5.12.2, not the 5.11.4 of the poms: archunit-junit5 1.4.1 requires it and Gradle picks the highest version
 junit-bom = { module = "org.junit:junit-bom", version.ref = "junit" }

@@ -43,7 +43,6 @@ class DeliveryCommandAuthorizationIntegrationTest {
 
     @BeforeAll
     static void startService() throws Exception {
-        KafkaTestSupport.assumeBrokerReachable();
         vertx = Vertx.vertx();
         final InMemoryDroneRepository drones = new InMemoryDroneRepository();
         FleetSeeder.seed(drones);
