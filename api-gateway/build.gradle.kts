@@ -7,6 +7,7 @@ application {
 }
 
 dependencies {
+    implementation(project(":commons"))
     implementation(libs.bundles.vertx.web)
     implementation(libs.vertx.kafka.client)
     implementation(libs.jackson.databind)

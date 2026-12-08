@@ -7,6 +7,7 @@ application {
 }
 
 dependencies {
+    implementation(project(":commons"))
     implementation(libs.bundles.vertx.web)
     implementation(libs.jackson.databind)
 }
