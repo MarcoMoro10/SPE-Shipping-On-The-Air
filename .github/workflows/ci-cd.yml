@@ -132,6 +132,8 @@ jobs:
       contents: write
       issues: write
       pull-requests: write
+    outputs:
+      version: ${{ steps.release.outputs.version }}
     steps:
       - uses: actions/checkout@v7
         with:
@@ -146,6 +148,35 @@ jobs:
           node-version: lts/*
           cache: npm
       - run: npm ci
-      - run: npx semantic-release
+      - id: release
+        run: npx semantic-release
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+
+  images:
+    needs: release
+    if: needs.release.outputs.version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    strategy:
+      matrix:
+        service: [account-service, session-service, delivery-service, api-gateway]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: docker/login-action@v4
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      - uses: docker/build-push-action@v7
+        with:
+          context: .
+          file: ${{ matrix.service }}/Dockerfile
+          push: true
+          tags: |
+            ghcr.io/marcomoro10/spe-shipping-on-the-air/${{ matrix.service }}:${{ needs.release.outputs.version }}
+            ghcr.io/marcomoro10/spe-shipping-on-the-air/${{ matrix.service }}:latest
+          # links the package to the repository
+          labels: org.opencontainers.image.source=${{ github.server_url }}/${{ github.repository }}
