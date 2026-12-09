@@ -1,16 +1,11 @@
 plugins {
+    id("java-conventions")
     application
     jacoco
     id("com.gradleup.shadow")
 }
 
 version = rootProject.version
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
-}
 
 val libs = the<VersionCatalogsExtension>().named("libs")
 
@@ -26,10 +21,6 @@ dependencies {
         "archunit-junit5",
     ).forEach { testImplementation(libs.findLibrary(it).get()) }
     testRuntimeOnly(libs.findLibrary("junit-platform-launcher").get())
-}
-
-dependencyLocking {
-    lockAllConfigurations()
 }
 
 tasks.test {

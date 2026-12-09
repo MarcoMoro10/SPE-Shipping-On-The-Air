@@ -1,11 +1,5 @@
 plugins {
-    java
-}
-
-java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(25)
-    }
+    id("java-conventions")
 }
 
 dependencies {
@@ -19,10 +13,6 @@ dependencies {
     testImplementation(libs.cucumber.junit.platform.engine)
     testImplementation(libs.assertj.core)
     testRuntimeOnly(libs.junit.platform.launcher)
-}
-
-dependencyLocking {
-    lockAllConfigurations()
 }
 
 tasks.test {
