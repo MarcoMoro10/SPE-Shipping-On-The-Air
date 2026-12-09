@@ -114,7 +114,7 @@ services:
     restart: always
 
   autoheal:
-    image: willfarrell/autoheal:1.1.0
+    image: willfarrell/autoheal:1.2.0
     networks: [shipping_network]
     environment:
       - AUTOHEAL_CONTAINER_LABEL=autoheal
