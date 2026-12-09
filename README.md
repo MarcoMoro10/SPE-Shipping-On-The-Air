@@ -1,5 +1,8 @@
 # Shipping on the Air
 
+[![CI/CD](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/actions/workflows/ci-cd.yml)
+[![codecov](https://codecov.io/gh/MarcoMoro10/SPE-Shipping-On-The-Air/graph/badge.svg)](https://codecov.io/gh/MarcoMoro10/SPE-Shipping-On-The-Air)
+
 Drone delivery system: senders register, request immediate or scheduled deliveries and track them in real time,
 while admins monitor the fleet and the automatic scheduling. Drones are simulated inside the delivery-service.
 
