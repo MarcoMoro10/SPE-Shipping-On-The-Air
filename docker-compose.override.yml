@@ -1,0 +1,22 @@
+# Loaded automatically by docker compose: builds the services from the sources, with the names of docker-compose.yml.
+# docker compose -f docker-compose.yml skips it and runs the published images.
+services:
+  account-service:
+    build:
+      context: .
+      dockerfile: account-service/Dockerfile
+
+  session-service:
+    build:
+      context: .
+      dockerfile: session-service/Dockerfile
+
+  delivery-service:
+    build:
+      context: .
+      dockerfile: delivery-service/Dockerfile
+
+  api-gateway:
+    build:
+      context: .
+      dockerfile: api-gateway/Dockerfile

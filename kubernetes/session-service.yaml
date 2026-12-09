@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: session-service
-          image: session-service
+          image: ghcr.io/marcomoro10/spe-shipping-on-the-air/session-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9001

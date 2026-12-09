@@ -29,21 +29,39 @@ Infrastructure: Kafka + ZooKeeper, Prometheus (9090). REST routes are versioned 
 
 Requirements: Docker Desktop (with Compose). The images build the services themselves, no local JDK needed.
 
+From the sources (`docker-compose.override.yml` adds the builds; without `--build` Compose pulls the published `latest`):
+
 ```bash
 docker compose up --build
 curl http://localhost:8080/api/v1/health
+```
+
+A published release, with the images from GHCR:
+
+```bash
+VERSION=1.0.1 docker compose -f docker-compose.yml up
 ```
 
 Prometheus is at <http://localhost:9090>.
 
 ### Kubernetes (minikube)
 
+A published release: every GitHub release attaches `kubernetes.yaml`, with the images pinned to its version.
+
 ```bash
 minikube start
-minikube image build -t account-service -f account-service/Dockerfile .
-minikube image build -t session-service -f session-service/Dockerfile .
-minikube image build -t delivery-service -f delivery-service/Dockerfile .
-minikube image build -t api-gateway -f api-gateway/Dockerfile .
+kubectl apply -f https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/download/v1.0.1/kubernetes.yaml
+kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
+```
+
+From the sources: the images built by Compose already have the names of the manifests, minikube only needs a copy.
+
+```bash
+docker compose build
+minikube start
+for service in account-service session-service delivery-service api-gateway; do
+  minikube image load "ghcr.io/marcomoro10/spe-shipping-on-the-air/$service:latest"
+done
 kubectl apply -f kubernetes/
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
