@@ -7,6 +7,11 @@ services:
     environment:
       ZOOKEEPER_CLIENT_PORT: 2181
       ZOOKEEPER_TICK_TIME: 2000
+    healthcheck:
+      test: echo srvr | nc localhost 2181 | grep -q Mode
+      interval: 2s
+      timeout: 5s
+      retries: 30
 
   broker:
     image: confluentinc/cp-kafka:7.9.11
@@ -24,7 +29,13 @@ services:
       KAFKA_OFFSETS_TOPIC_REPLICATION_FACTOR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
     depends_on:
-      - zookeeper
+      zookeeper:
+        condition: service_healthy
+    healthcheck:
+      test: kafka-broker-api-versions --bootstrap-server localhost:9092 > /dev/null
+      interval: 5s
+      timeout: 20s
+      retries: 24
 
   account-service:
     image: ghcr.io/marcomoro10/spe-shipping-on-the-air/account-service:${VERSION:-latest}
@@ -66,8 +77,10 @@ services:
     volumes:
       - delivery-data:/project/data
     depends_on:
-      - broker
-      - session-service
+      broker:
+        condition: service_healthy
+      session-service:
+        condition: service_started
     restart: always
 
   api-gateway:
@@ -82,10 +95,14 @@ services:
       - SESSION_HOST=session-service
       - SESSION_PORT=9001
     depends_on:
-      - account-service
-      - delivery-service
-      - session-service
-      - broker
+      account-service:
+        condition: service_started
+      delivery-service:
+        condition: service_started
+      session-service:
+        condition: service_started
+      broker:
+        condition: service_healthy
     healthcheck:
       test: curl --fail http://api-gateway:8080/api/v1/health/live || exit 1
       interval: 1m30s
