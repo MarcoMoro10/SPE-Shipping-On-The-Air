@@ -1,5 +1,6 @@
 plugins {
     application
+    jacoco
     id("com.gradleup.shadow")
 }
 
@@ -54,6 +55,17 @@ val integrationTest = tasks.register<Test>("integrationTest") {
 
 tasks.check {
     dependsOn(integrationTest)
+}
+
+jacoco {
+    toolVersion = "0.8.16"
+}
+
+// the aggregated report reads the coverage of the test suite: add the integration tests, which share its source set
+configurations.named("coverageDataElementsForTest") {
+    outgoing.artifact(layout.buildDirectory.file("jacoco/integrationTest.exec")) {
+        builtBy(integrationTest)
+    }
 }
 
 // without a classifier the thin jar would get the fat jar's name while the version is unspecified
