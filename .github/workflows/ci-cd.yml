@@ -123,8 +123,31 @@ jobs:
           disable_search: true
           fail_ci_if_error: true
 
+  deploy-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker compose build
+      - uses: medyagh/setup-minikube@v0.0.21
+        with:
+          cpus: max
+          memory: max
+      - run: |
+          for service in account-service session-service delivery-service api-gateway; do
+            minikube image load "ghcr.io/marcomoro10/spe-shipping-on-the-air/$service:latest"
+          done
+      - run: kubectl apply -f kubernetes/
+      - run: kubectl -n shipping-on-the-air wait --for=condition=Available deployment --all --timeout=10m
+      - run: timeout 300 bash -c 'until kubectl -n shipping-on-the-air exec deploy/api-gateway -- curl -fs --max-time 5 http://localhost:8080/api/v1/health; do sleep 5; done'
+      - if: failure()
+        run: |
+          kubectl -n shipping-on-the-air get pods -o wide
+          kubectl -n shipping-on-the-air get events --sort-by=.lastTimestamp
+          kubectl -n shipping-on-the-air logs -l 'app in (account-service,session-service,delivery-service,api-gateway)' --all-containers --prefix --tail=100
+
   release:
-    needs: [build, integration, e2e]
+    needs: [build, integration, e2e, deploy-smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     concurrency: release
