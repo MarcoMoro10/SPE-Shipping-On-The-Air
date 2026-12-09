@@ -36,7 +36,7 @@ class GatewayHealthIntegrationTest {
     private static int gatewayPort;
     private static int sessionStubPort;
 
-    private static final AtomicBoolean deliveryHealthy = new AtomicBoolean(true);
+    private static final AtomicBoolean DELIVERY_HEALTHY = new AtomicBoolean(true);
 
     private static Vertx vertx;
     private static WebClient webClient;
@@ -45,7 +45,7 @@ class GatewayHealthIntegrationTest {
     static void startSystem() {
         vertx = Vertx.vertx();
         accountStubPort = startStubHealthServer(() -> true);
-        deliveryStubPort = startStubHealthServer(deliveryHealthy::get);
+        deliveryStubPort = startStubHealthServer(DELIVERY_HEALTHY::get);
         sessionStubPort = startStubHealthServer(() -> true);
         startGateway();
         webClient = WebClient.create(vertx);
@@ -94,7 +94,7 @@ class GatewayHealthIntegrationTest {
 
     @Test
     void readinessIs200AndUpWhenAllDownstreamsAreUp() throws Exception {
-        deliveryHealthy.set(true);
+        DELIVERY_HEALTHY.set(true);
         final JsonObject body = getGatewayHealth();
 
         assertEquals(200, body.getInteger("statusCode"));
@@ -107,7 +107,7 @@ class GatewayHealthIntegrationTest {
 
     @Test
     void readinessIs503AndDownWhenADependencyIsDown() throws Exception {
-        deliveryHealthy.set(false);
+        DELIVERY_HEALTHY.set(false);
         final JsonObject body = getGatewayHealth();
 
         assertEquals(503, body.getInteger("statusCode"), "readiness must fail when a dependency is down");
@@ -119,7 +119,7 @@ class GatewayHealthIntegrationTest {
 
     @Test
     void livenessIs200EvenWhenADependencyIsDown() throws Exception {
-        deliveryHealthy.set(false);
+        DELIVERY_HEALTHY.set(false);
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
         webClient.get(gatewayPort, HOST, "/api/v1/health/live").send(ar -> {
             if (ar.succeeded()) {

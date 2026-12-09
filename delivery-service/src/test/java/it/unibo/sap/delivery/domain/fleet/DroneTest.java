@@ -9,6 +9,7 @@ import java.time.LocalDateTime;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -90,7 +91,7 @@ class DroneTest {
         final Drone drone = availableDrone();
         final LocalDateTime highPrecisionSlot = LocalDateTime.of(2026, 1, 1, 10, 0, 0, 123_000_000);
         final LocalDateTime recreatedSlot = LocalDateTime.of(2026, 1, 1, 10, 0);
-        assertFalse(highPrecisionSlot.equals(recreatedSlot),
+        assertNotEquals(highPrecisionSlot, recreatedSlot,
                 "the reserved slot must be irrecoverable for this test to be meaningful");
 
         drone.reserveSlot("DLV-1", highPrecisionSlot);

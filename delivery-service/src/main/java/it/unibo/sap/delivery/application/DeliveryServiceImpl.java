@@ -244,7 +244,7 @@ public class DeliveryServiceImpl implements DeliveryService {
         try {
             return geocodingPort.geocode(street, number);
         } catch (final GeocodingPort.InvalidAddressException e) {
-            throw new BadRequestException("Invalid address");
+            throw new BadRequestException("Invalid address", e);
         }
     }
 
@@ -252,7 +252,7 @@ public class DeliveryServiceImpl implements DeliveryService {
         try {
             return new Package(weightKg);
         } catch (final IllegalArgumentException e) {
-            throw new BadRequestException("Invalid package weight");
+            throw new BadRequestException("Invalid package weight", e);
         }
     }
 

@@ -33,7 +33,7 @@ class GatewayRegistrationIntegrationTest {
 
     private static Vertx vertx;
     private static WebClient webClient;
-    private static final AtomicInteger downstreamHits = new AtomicInteger(0);
+    private static final AtomicInteger DOWNSTREAM_HITS = new AtomicInteger(0);
 
     @BeforeAll
     static void startSystem() {
@@ -56,7 +56,7 @@ class GatewayRegistrationIntegrationTest {
         final Router router = Router.router(vertx);
         router.route("/api/v1/*").handler(BodyHandler.create());
         router.post("/api/v1/accounts").handler(ctx -> {
-            downstreamHits.incrementAndGet();
+            DOWNSTREAM_HITS.incrementAndGet();
             final JsonObject body = ctx.body().asJsonObject();
             final String username = body.getString("username");
             if ("existing".equals(username)) {
@@ -113,11 +113,11 @@ class GatewayRegistrationIntegrationTest {
 
     @Test
     void malformedPayloadIsRejectedAtGatewayWithoutHittingDownstream() throws Exception {
-        final int before = downstreamHits.get();
+        final int before = DOWNSTREAM_HITS.get();
         final JsonObject resp = register(new JsonObject().put("username", "noPassword"));
 
         assertEquals(400, resp.getInteger("statusCode"));
-        assertEquals(before, downstreamHits.get(), "the gateway must not forward a malformed registration");
+        assertEquals(before, DOWNSTREAM_HITS.get(), "the gateway must not forward a malformed registration");
     }
 
     private JsonObject register(final JsonObject body) throws Exception {

@@ -184,7 +184,7 @@ public class DeliveryServiceProxy implements DeliveryService, OutputAdapter {
         } catch (final TimeoutException e) {
             pending.remove(requestId);
             throw new RuntimeException("delivery-service did not respond within "
-                    + REQUEST_TIMEOUT_SECONDS + "s");
+                    + REQUEST_TIMEOUT_SECONDS + "s", e);
         } catch (final InterruptedException e) {
             pending.remove(requestId);
             Thread.currentThread().interrupt();

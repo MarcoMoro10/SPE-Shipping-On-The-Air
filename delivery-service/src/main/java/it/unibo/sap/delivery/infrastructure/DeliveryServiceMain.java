@@ -72,7 +72,8 @@ public class DeliveryServiceMain {
 
         new DeliveryRecoveryService(deliveryRepository, fleetModule, metricsObserver).recover();
 
-        vertx.deployVerticle(new DeliveryServiceController(deliveryService, authorizer, deliveryPort, eventChannelsLocation));
+        vertx.deployVerticle(
+                new DeliveryServiceController(deliveryService, authorizer, deliveryPort, eventChannelsLocation));
         vertx.deployVerticle(new FleetMonitoringController(deliveryService, authorizer, adminPort));
         vertx.deployVerticle(new VertxSchedulerVerticle(deliveryService));
     }

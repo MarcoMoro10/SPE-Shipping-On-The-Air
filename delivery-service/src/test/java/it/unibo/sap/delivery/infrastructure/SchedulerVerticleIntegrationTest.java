@@ -20,6 +20,7 @@ import it.unibo.sap.delivery.infrastructure.fleet.FleetModule;
 import it.unibo.sap.delivery.infrastructure.fleet.FleetSeeder;
 import it.unibo.sap.delivery.infrastructure.fleet.InMemoryDroneRepository;
 import it.unibo.sap.delivery.support.InMemoryDeliveryRepository;
+import it.unibo.sap.delivery.support.KafkaTestSupport;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -50,7 +51,7 @@ class SchedulerVerticleIntegrationTest {
         final TrackingSessionRegistry trackingRegistry = new InMemoryTrackingSessionRegistry();
         final GeocodingPort geocoding = new GeocodingService();
         final TrackingSessionEventObserver trackingObserver =
-                new KafkaTrackingSessionEventObserver(vertx, it.unibo.sap.delivery.support.KafkaTestSupport.brokerAddress());
+                new KafkaTrackingSessionEventObserver(vertx, KafkaTestSupport.brokerAddress());
 
         final InMemoryDroneRepository droneRepository = new InMemoryDroneRepository();
         final FleetModule fleetModule = new FleetModule(droneRepository, DRONE_SPEED_UNITS_PER_SECOND);

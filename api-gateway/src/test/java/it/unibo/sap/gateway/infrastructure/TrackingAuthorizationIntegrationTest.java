@@ -50,8 +50,8 @@ class TrackingAuthorizationIntegrationTest {
 
         final WebClient webClient = WebClient.create(vertx);
         final SessionServiceProxy sessionProxy = new SessionServiceProxy(webClient, HOST, sessionStubPort);
-        deliveryProxy = new DeliveryServiceProxy(
-                vertx, webClient, sessionProxy, HOST, sessionStubPort, sessionStubPort, KafkaTestSupport.brokerAddress());
+        deliveryProxy = new DeliveryServiceProxy(vertx, webClient, sessionProxy,
+                HOST, sessionStubPort, sessionStubPort, KafkaTestSupport.brokerAddress());
         deliveryProxy.rememberTrackedDelivery(TRACKING_SESSION_ID, DELIVERY_ID, "acc-owner");
 
         final CountDownLatch deployed = new CountDownLatch(1);

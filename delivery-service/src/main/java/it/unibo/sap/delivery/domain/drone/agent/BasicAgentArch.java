@@ -13,7 +13,7 @@ public abstract class BasicAgentArch implements Runnable, EnvironmentObserver {
     private final String name;
     private final BlockingQueue<Percept> perceptQueue = new LinkedBlockingQueue<>();
     private final Queue<Action> actionQueue = new ConcurrentLinkedQueue<>();
-    private volatile boolean running = false;
+    private volatile boolean running;
     private Thread thread;
 
     protected BasicAgentArch(final String name) {

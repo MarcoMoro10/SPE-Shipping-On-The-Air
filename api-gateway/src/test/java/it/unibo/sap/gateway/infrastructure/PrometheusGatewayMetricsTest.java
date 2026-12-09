@@ -89,7 +89,8 @@ class PrometheusGatewayMetricsTest {
 
     private static double metric(final String name) throws Exception {
         final HttpResponse<String> resp = HttpClient.newHttpClient().send(
-                HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
+                HttpRequest.newBuilder(
+                        URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
                 HttpResponse.BodyHandlers.ofString());
         final Matcher m = Pattern.compile(
                         "(?m)^" + Pattern.quote(name) + "(?:_total)?(?:\\{[^}]*\\})?\\s+([-0-9.eE+]+)$")

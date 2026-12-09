@@ -1,7 +1,10 @@
 package it.unibo.sap.session.infrastructure;
 
+import io.vertx.core.AsyncResult;
 import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
 import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.ext.web.client.WebClient;
 import it.unibo.sap.session.application.SessionService;
 import it.unibo.sap.session.application.SessionServiceImpl;
@@ -102,7 +105,7 @@ class SessionServiceIntrospectionTest {
     }
 
     private static void complete(final CompletableFuture<JsonObject> done,
-                                 final io.vertx.core.AsyncResult<io.vertx.ext.web.client.HttpResponse<io.vertx.core.buffer.Buffer>> ar) {
+                                 final AsyncResult<HttpResponse<Buffer>> ar) {
         if (ar.succeeded()) {
             JsonObject parsed;
             try {

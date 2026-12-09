@@ -1,7 +1,6 @@
 package it.unibo.sap.delivery.domain.drone.agent;
 
 import it.unibo.sap.delivery.domain.drone.env.DroneEnvironment;
-import it.unibo.sap.delivery.domain.drone.env.EnvTimeElapsed;
 import it.unibo.sap.delivery.domain.fleet.Coordinates;
 import it.unibo.sap.delivery.domain.fleet.Drone;
 import it.unibo.sap.delivery.domain.fleet.DroneTelemetrySink;
@@ -21,7 +20,6 @@ public class DroneAgent extends BasicAgentArch {
     private final double arrivalThreshold;
 
     private State state;
-    private long currentTime;
 
     public DroneAgent(final DroneEnvironment environment,
                       final Drone drone,
@@ -49,9 +47,7 @@ public class DroneAgent extends BasicAgentArch {
 
     @Override
     protected void sense(final Percept percept) {
-        if (percept.event() instanceof EnvTimeElapsed tick) {
-            this.currentTime = tick.currentTimeMillis();
-        }
+        // every tick moves the drone: plan() reads the position, not the time
     }
 
     @Override

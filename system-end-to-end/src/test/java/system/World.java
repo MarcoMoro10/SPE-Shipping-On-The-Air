@@ -1,9 +1,12 @@
 package system;
 
+import io.vertx.core.AsyncResult;
 import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
 import io.vertx.core.http.WebSocket;
 import io.vertx.core.http.WebSocketClient;
 import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.ext.web.client.WebClient;
 import system.steps.Setup;
 
@@ -205,12 +208,12 @@ public final class World {
 
     private void post(final String path, final JsonObject payload) {
         exchange(path, done -> webClient.post(Setup.GATEWAY_PORT, Setup.HOST, path)
-                .sendJsonObject(payload, ar -> complete(done, ar, path)));
+                .sendJsonObject(payload, ar -> complete(done, ar)));
     }
 
     private void get(final String path) {
         exchange(path, done -> webClient.get(Setup.GATEWAY_PORT, Setup.HOST, path)
-                .send(ar -> complete(done, ar, path)));
+                .send(ar -> complete(done, ar)));
     }
 
     private void exchange(final String path, final java.util.function.Consumer<CompletableFuture<JsonObject>> call) {
@@ -226,8 +229,7 @@ public final class World {
     }
 
     private static void complete(final CompletableFuture<JsonObject> done,
-                                 final io.vertx.core.AsyncResult<io.vertx.ext.web.client.HttpResponse<io.vertx.core.buffer.Buffer>> ar,
-                                 final String path) {
+                                 final AsyncResult<HttpResponse<Buffer>> ar) {
         if (ar.succeeded()) {
             done.complete(safeJson(ar.result().bodyAsString()).put("_statusCode", ar.result().statusCode()));
         } else {

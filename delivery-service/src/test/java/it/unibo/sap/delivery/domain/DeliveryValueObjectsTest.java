@@ -11,7 +11,6 @@ import java.time.Duration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
  * Unit tests of delivery value objects. Note: this exercises the deliveries-context
@@ -57,6 +56,6 @@ class DeliveryValueObjectsTest {
     void estimatedTimeRemainingRejectsNegativeAndExposesSeconds() {
         assertThrows(IllegalArgumentException.class, () -> EstimatedTimeRemaining.of(Duration.ofSeconds(-1)));
         assertEquals(90, EstimatedTimeRemaining.ofSeconds(90).toSeconds());
-        assertTrue(EstimatedTimeRemaining.zero().toSeconds() == 0);
+        assertEquals(0, EstimatedTimeRemaining.zero().toSeconds());
     }
 }

@@ -5,5 +5,6 @@ import it.unibo.sap.delivery.domain.deliveries.DeliveryId;
 
 import java.time.Instant;
 
-public record ValidationDeliveryRejected(DeliveryId deliveryId, String reason, Instant occurredOn) implements DomainEvent {
+public record ValidationDeliveryRejected(DeliveryId deliveryId, String reason, Instant occurredOn)
+        implements DomainEvent {
 }

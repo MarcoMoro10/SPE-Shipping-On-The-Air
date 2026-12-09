@@ -46,7 +46,8 @@ class DeliveryServiceHealthTest {
 
         final CompletableFuture<Void> deployed = new CompletableFuture<>();
         final RequestAuthorizer authorizer = new RequestAuthorizer(new FakeSessionValidator());
-        final var controller = new DeliveryServiceController(deliveryService, authorizer, 0, KafkaTestSupport.brokerAddress());
+        final var controller =
+                new DeliveryServiceController(deliveryService, authorizer, 0, KafkaTestSupport.brokerAddress());
         vertx.deployVerticle(controller)
                 .onComplete(ar -> deployed.complete(null));
         deployed.get(15, TimeUnit.SECONDS);

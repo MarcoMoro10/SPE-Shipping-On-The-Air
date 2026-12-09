@@ -12,6 +12,7 @@ import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -50,7 +51,7 @@ class SessionServiceImplTest {
         // Verify the aggregate emits the domain event by inspecting the aggregate before persistence.
         final Session freshlyCreated = Session.create("acc-1", "SENDER");
         assertEquals(1, freshlyCreated.getDomainEvents().size());
-        assertTrue(freshlyCreated.getDomainEvents().get(0) instanceof SessionCreated);
+        assertInstanceOf(SessionCreated.class, freshlyCreated.getDomainEvents().get(0));
     }
 
     @Test
