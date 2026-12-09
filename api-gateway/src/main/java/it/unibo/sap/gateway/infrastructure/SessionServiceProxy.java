@@ -71,7 +71,8 @@ public class SessionServiceProxy implements SessionService, OutputAdapter {
                 .send(ar -> {
                     if (ar.succeeded() && ar.result().statusCode() == 200) {
                         final JsonObject b = ar.result().bodyAsJsonObject();
-                        future.complete(Optional.of(new ValidatedCaller(b.getString("accountId"), b.getString("role"))));
+                        future.complete(Optional.of(
+                                new ValidatedCaller(b.getString("accountId"), b.getString("role"))));
                     } else {
                         future.complete(Optional.empty());
                     }

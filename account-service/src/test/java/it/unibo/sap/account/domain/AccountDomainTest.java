@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -60,8 +61,7 @@ class AccountDomainTest {
         assertFalse(account.checkPassword("WrongPass#1"));
 
         assertEquals(1, account.getDomainEvents().size());
-        assertTrue(account.getDomainEvents().get(0) instanceof AccountCreated);
-        final AccountCreated event = (AccountCreated) account.getDomainEvents().get(0);
+        final AccountCreated event = assertInstanceOf(AccountCreated.class, account.getDomainEvents().get(0));
         assertEquals("marco", event.username());
         assertEquals(Role.SENDER, event.role());
     }

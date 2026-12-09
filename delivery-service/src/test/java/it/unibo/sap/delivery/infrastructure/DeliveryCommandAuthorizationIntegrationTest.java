@@ -38,7 +38,7 @@ class DeliveryCommandAuthorizationIntegrationTest {
     private static KafkaConsumer<String, String> approvedConsumer;
     private static KafkaConsumer<String, String> rejectedConsumer;
 
-    private static final Map<String, CompletableFuture<JsonObject>> pending = new ConcurrentHashMap<>();
+    private static final Map<String, CompletableFuture<JsonObject>> PENDING = new ConcurrentHashMap<>();
 
     @BeforeAll
     static void startService() throws Exception {
@@ -66,7 +66,7 @@ class DeliveryCommandAuthorizationIntegrationTest {
     }
 
     private static void complete(final JsonObject ev, final boolean rejected) {
-        final CompletableFuture<JsonObject> f = pending.get(ev.getString("requestId"));
+        final CompletableFuture<JsonObject> f = PENDING.get(ev.getString("requestId"));
         if (f != null) {
             f.complete(ev.put("__rejected", rejected));
         }
@@ -93,7 +93,7 @@ class DeliveryCommandAuthorizationIntegrationTest {
     private JsonObject postCreate(final Map<String, Object> identity) throws Exception {
         final String requestId = UUID.randomUUID().toString();
         final CompletableFuture<JsonObject> reply = new CompletableFuture<>();
-        pending.put(requestId, reply);
+        PENDING.put(requestId, reply);
         final JsonObject payload = new JsonObject()
                 .put("requestId", requestId)
                 .put("weight", 2.0)

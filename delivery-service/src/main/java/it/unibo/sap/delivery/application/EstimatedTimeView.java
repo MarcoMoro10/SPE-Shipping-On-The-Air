@@ -12,7 +12,9 @@ public interface EstimatedTimeView extends OutputPort {
 
     EstimatedTimeView NO_OP = new EstimatedTimeView() {
         @Override public void update(final String deliveryId, final long etrSeconds) { }
-        @Override public long secondsFor(final String deliveryId) { return 0; }
+        @Override public long secondsFor(final String deliveryId) {
+            return 0;
+        }
         @Override public void clear(final String deliveryId) { }
     };
 }

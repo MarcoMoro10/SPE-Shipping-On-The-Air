@@ -15,6 +15,10 @@ public final class DeliveryExceptions {
         public BadRequestException(final String message) {
             super(message);
         }
+
+        public BadRequestException(final String message, final Throwable cause) {
+            super(message, cause);
+        }
     }
 
     public static class DeliveryNotFoundException extends RuntimeException {

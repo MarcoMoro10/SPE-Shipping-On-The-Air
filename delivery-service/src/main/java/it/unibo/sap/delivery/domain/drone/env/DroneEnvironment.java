@@ -4,7 +4,7 @@ public class DroneEnvironment extends AbstractEnvironment {
 
     private static final long TICK_MILLIS = 1000;
 
-    private volatile boolean running = false;
+    private volatile boolean running;
     private volatile long currentTimeMillis;
     private Thread thread;
 

@@ -42,9 +42,9 @@ class AccountServiceCircuitBreakerTest {
     private static Vertx vertx;
     private static WebClient webClient;
     private static PrometheusControllerObserver observer;
-    private static final AtomicInteger registerHits = new AtomicInteger(0);
-    private static volatile boolean serviceUp = false;
-    private static volatile boolean serviceRejectsRegistration = false;
+    private static final AtomicInteger REGISTER_HITS = new AtomicInteger(0);
+    private static volatile boolean serviceUp;
+    private static volatile boolean serviceRejectsRegistration;
 
     private CircuitBreaker breaker;
     private AccountServiceProxy proxy;
@@ -56,7 +56,7 @@ class AccountServiceCircuitBreakerTest {
         router.route("/api/v1/*").handler(BodyHandler.create());
 
         router.post("/api/v1/accounts").handler(ctx -> {
-            registerHits.incrementAndGet();
+            REGISTER_HITS.incrementAndGet();
             if (serviceRejectsRegistration) {
                 ctx.response().setStatusCode(409).putHeader("Content-Type", "application/json")
                         .end("{\"error\":\"Username already taken\"}");
@@ -107,11 +107,11 @@ class AccountServiceCircuitBreakerTest {
         assertTrue(breaker.isOpen(), "the circuit must open after >50% failures");
         assertEquals(1.0, metric("account_circuit_open"), 1e-9, "gauge must report the open circuit");
 
-        final int hitsWhenOpened = registerHits.get();
+        final int hitsWhenOpened = REGISTER_HITS.get();
         for (int i = 0; i < 5; i++) {
             assertEquals(503, proxy.register("user", "pwd").getInteger("_statusCode"));
         }
-        assertEquals(hitsWhenOpened, registerHits.get(), "open circuit must not forward calls downstream");
+        assertEquals(hitsWhenOpened, REGISTER_HITS.get(), "open circuit must not forward calls downstream");
 
         serviceUp = true;
         final boolean reclosed = pollUntil(() -> {
@@ -164,7 +164,8 @@ class AccountServiceCircuitBreakerTest {
     private static double metric(final String name) {
         try {
             final HttpResponse<String> resp = HttpClient.newHttpClient().send(
-                    HttpRequest.newBuilder(URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
+                    HttpRequest.newBuilder(
+                            URI.create("http://" + HOST + ":" + observer.metricsPort() + "/metrics")).build(),
                     HttpResponse.BodyHandlers.ofString());
             final Matcher m = Pattern.compile(
                             "(?m)^" + Pattern.quote(name) + "(?:\\{[^}]*\\})?\\s+([-0-9.eE+]+)$")

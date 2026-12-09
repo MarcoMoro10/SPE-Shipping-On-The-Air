@@ -7,6 +7,7 @@ import it.unibo.sap.delivery.domain.deliveries.Coordinates;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
+import java.util.Locale;
 
 public class GeocodingService implements GeocodingPort, OutputAdapter {
 
@@ -20,7 +21,7 @@ public class GeocodingService implements GeocodingPort, OutputAdapter {
         if (street == null || street.isBlank() || number <= 0) {
             throw new InvalidAddressException("Invalid address");
         }
-        final String normalized = (street.trim().toLowerCase() + "#" + number);
+        final String normalized = (street.trim().toLowerCase(Locale.ITALIAN) + "#" + number);
         final byte[] hash = sha256(normalized);
 
         final long latBits = toUnsignedLong(hash, 0);

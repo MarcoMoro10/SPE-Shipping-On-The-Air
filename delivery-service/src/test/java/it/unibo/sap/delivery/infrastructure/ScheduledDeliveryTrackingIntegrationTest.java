@@ -61,8 +61,8 @@ class ScheduledDeliveryTrackingIntegrationTest {
 
     @Test
     @Timeout(value = 30, timeUnit = TimeUnit.SECONDS)
-    void scheduledDeliveryStartedByTheTimerPushesMultipleInProgressFramesBeforeDelivered(final Vertx vertx,
-                                                                                         final VertxTestContext testContext) {
+    void scheduledDeliveryStartedByTheTimerPushesMultipleInProgressFramesBeforeDelivered(
+            final Vertx vertx, final VertxTestContext testContext) {
         final InMemoryDeliveryRepository deliveryRepository = new InMemoryDeliveryRepository();
         final TrackingSessionRegistry trackingRegistry = new InMemoryTrackingSessionRegistry();
         final GeocodingPort geocoding = new GeocodingService();

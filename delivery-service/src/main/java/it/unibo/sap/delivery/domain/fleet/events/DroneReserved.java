@@ -6,5 +6,6 @@ import it.unibo.sap.delivery.domain.fleet.DroneId;
 import java.time.Instant;
 import java.time.LocalDateTime;
 
-public record DroneReserved(DroneId droneId, String deliveryId, LocalDateTime slot, Instant occurredOn) implements DomainEvent {
+public record DroneReserved(DroneId droneId, String deliveryId, LocalDateTime slot, Instant occurredOn)
+        implements DomainEvent {
 }

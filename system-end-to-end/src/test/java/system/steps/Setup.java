@@ -5,6 +5,7 @@ import java.net.URI;
 import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.List;
 import java.util.regex.Matcher;
@@ -40,8 +41,8 @@ public abstract class Setup {
     private static final long BREAKER_READY_INTERVAL_MS = 2_000;
 
     private static final HttpClient HTTP = HttpClient.newHttpClient();
-    private static volatile boolean initialized = false;
-    private static volatile boolean startedByUs = false;
+    private static volatile boolean initialized;
+    private static volatile boolean startedByUs;
 
     public static synchronized void ensureSystemUp() {
         if (initialized) {
@@ -213,7 +214,7 @@ public abstract class Setup {
                     .directory(repoRoot())
                     .redirectErrorStream(true)
                     .start();
-            final String output = new String(process.getInputStream().readAllBytes());
+            final String output = new String(process.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
             final boolean finished = process.waitFor(5, java.util.concurrent.TimeUnit.MINUTES);
             if (!finished) {
                 process.destroyForcibly();

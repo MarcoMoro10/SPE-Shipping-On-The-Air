@@ -6,5 +6,6 @@ import it.unibo.sap.delivery.domain.deliveries.DeliveryId;
 import java.time.Instant;
 import java.time.Duration;
 
-public record EstimatedTimeUpdated(DeliveryId deliveryId, Duration estimatedTimeRemaining, Instant occurredOn) implements DomainEvent {
+public record EstimatedTimeUpdated(DeliveryId deliveryId, Duration estimatedTimeRemaining, Instant occurredOn)
+        implements DomainEvent {
 }

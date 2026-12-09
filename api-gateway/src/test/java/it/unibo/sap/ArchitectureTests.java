@@ -14,7 +14,7 @@ import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.classes;
 import static com.tngtech.archunit.lang.syntax.ArchRuleDefinition.noClasses;
 import static com.tngtech.archunit.library.Architectures.layeredArchitecture;
 
-public class ArchitectureTests {
+class ArchitectureTests {
 
     private static JavaClasses classes;
 
@@ -30,7 +30,7 @@ public class ArchitectureTests {
     }
 
     @Test
-    public void cleanArchitecture() {
+    void cleanArchitecture() {
         noClasses().that().resideInAPackage(DOMAIN)
                 .should().dependOnClassesThat().resideInAPackage(APPLICATION)
                 .orShould().dependOnClassesThat().resideInAPackage(INFRASTRUCTURE)
@@ -48,7 +48,7 @@ public class ArchitectureTests {
     }
 
     @Test
-    public void hexagonalArchitecture() {
+    void hexagonalArchitecture() {
         cleanArchitecture();
 
         portsInApplicationOrDomain(InputPort.class);
@@ -59,7 +59,7 @@ public class ArchitectureTests {
     }
 
     @Test
-    public void outputAdaptersImplementAnOutputPort() {
+    void outputAdaptersImplementAnOutputPort() {
         classes().that()
                 .areAssignableTo(OutputAdapter.class)
                 .and().areNotInterfaces()

@@ -36,7 +36,7 @@ class DeliveryServiceProxyIntegrationTest {
     private static Vertx vertx;
     private static WebClient webClient;
     private static DeliveryServiceProxy proxy;
-    private static final java.util.concurrent.atomic.AtomicReference<String> lastFleetSessionHeader =
+    private static final java.util.concurrent.atomic.AtomicReference<String> LAST_FLEET_SESSION_HEADER =
             new java.util.concurrent.atomic.AtomicReference<>();
 
     @BeforeAll
@@ -48,7 +48,7 @@ class DeliveryServiceProxyIntegrationTest {
         final Router router = Router.router(vertx);
         router.route("/api/v1/*").handler(BodyHandler.create());
         router.get("/api/v1/admin/fleet").handler(ctx -> {
-            lastFleetSessionHeader.set(ctx.request().getHeader("X-Session-Id"));
+            LAST_FLEET_SESSION_HEADER.set(ctx.request().getHeader("X-Session-Id"));
             ctx.response().setStatusCode(200).putHeader("Content-Type", "application/json")
                     .end(new JsonArray().add(new JsonObject()
                             .put("droneId", "DRN-1").put("status", "AVAILABLE")).encode());
@@ -131,7 +131,7 @@ class DeliveryServiceProxyIntegrationTest {
     @Test
     void viewFleetPropagatesTheSessionIdAsHeaderToTheAdminEndpoint() {
         proxy.viewFleet("sess-42");
-        assertEquals("sess-42", lastFleetSessionHeader.get(),
+        assertEquals("sess-42", LAST_FLEET_SESSION_HEADER.get(),
                 "the gateway must propagate the identity as X-Session-Id on the admin views");
     }
 

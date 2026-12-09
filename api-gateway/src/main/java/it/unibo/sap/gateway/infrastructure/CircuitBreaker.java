@@ -80,7 +80,6 @@ public final class CircuitBreaker {
                     transitionTo(State.OPEN);
                 }
             }
-            default -> { }
         }
     }
 

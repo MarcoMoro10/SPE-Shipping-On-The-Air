@@ -216,7 +216,7 @@ class DeliveryRecoveryServiceTest {
             }
         };
 
-        final PrintStream originalErr = System.err;
+        final PrintStream originalErr = System.err; // NOPMD - CloseResource: System.err must stay open
         final ByteArrayOutputStream capturedErr = new ByteArrayOutputStream();
         System.setErr(new PrintStream(capturedErr, true, StandardCharsets.UTF_8));
         try {

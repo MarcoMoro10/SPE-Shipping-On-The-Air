@@ -376,7 +376,7 @@ public class DeliveryServiceController extends AbstractVerticle implements Input
             try {
                 return LocalDateTime.parse(raw);
             } catch (final Exception e) {
-                throw new BadRequestException("Invalid shipping time");
+                throw new BadRequestException("Invalid shipping time", e);
             }
         }
     }
