@@ -12,10 +12,13 @@ module.exports = {
         'delivery-service/build/libs/delivery-service.jar',
         'api-gateway/build/libs/api-gateway.jar',
         '*/doc/*.yaml',
+        'build/kubernetes.yaml',
       ],
     }],
     ['@semantic-release/exec', {
-      prepareCmd: './gradlew "-PforceVersion=${nextRelease.version}" shadowJar',
+      prepareCmd: './gradlew "-PforceVersion=${nextRelease.version}" shadowJar && mkdir -p build'
+        + ' && awk \'FNR == 1 { print "---" } { sub(/:latest$/, ":${nextRelease.version}") } 1\''
+        + ' kubernetes/*.yaml > build/kubernetes.yaml',
       publishCmd: 'echo "version=${nextRelease.version}" >> "$GITHUB_OUTPUT"',
     }],
   ],

@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: delivery-service
-          image: delivery-service
+          image: ghcr.io/marcomoro10/spe-shipping-on-the-air/delivery-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9002

@@ -27,10 +27,7 @@ services:
       - zookeeper
 
   account-service:
-    build:
-      context: .
-      dockerfile: account-service/Dockerfile
-    image: account-service
+    image: ghcr.io/marcomoro10/spe-shipping-on-the-air/account-service:${VERSION:-latest}
     networks: [shipping_network]
     ports:
       - "9000:9000"
@@ -42,10 +39,7 @@ services:
     restart: always
 
   session-service:
-    build:
-      context: .
-      dockerfile: session-service/Dockerfile
-    image: session-service
+    image: ghcr.io/marcomoro10/spe-shipping-on-the-air/session-service:${VERSION:-latest}
     networks: [shipping_network]
     ports:
       - "9001:9001"
@@ -57,10 +51,7 @@ services:
     restart: always
 
   delivery-service:
-    build:
-      context: .
-      dockerfile: delivery-service/Dockerfile
-    image: delivery-service
+    image: ghcr.io/marcomoro10/spe-shipping-on-the-air/delivery-service:${VERSION:-latest}
     networks: [shipping_network]
     ports:
       - "9002:9002"
@@ -80,10 +71,7 @@ services:
     restart: always
 
   api-gateway:
-    build:
-      context: .
-      dockerfile: api-gateway/Dockerfile
-    image: api-gateway
+    image: ghcr.io/marcomoro10/spe-shipping-on-the-air/api-gateway:${VERSION:-latest}
     networks: [shipping_network]
     ports:
       - "8080:8080"

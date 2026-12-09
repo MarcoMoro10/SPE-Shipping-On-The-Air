@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: account-service
-          image: account-service
+          image: ghcr.io/marcomoro10/spe-shipping-on-the-air/account-service:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9000

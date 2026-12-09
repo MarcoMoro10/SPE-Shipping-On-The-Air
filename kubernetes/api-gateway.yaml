@@ -17,7 +17,7 @@ spec:
     spec:
       containers:
         - name: api-gateway
-          image: api-gateway
+          image: ghcr.io/marcomoro10/spe-shipping-on-the-air/api-gateway:latest
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 8080
