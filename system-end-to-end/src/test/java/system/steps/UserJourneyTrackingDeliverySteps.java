@@ -6,6 +6,7 @@ import io.cucumber.java.en.When;
 import system.World;
 
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
@@ -37,7 +38,9 @@ public class UserJourneyTrackingDeliverySteps {
     @Given("I have created a delivery of weight {string} kg from {string} to {string} scheduled in {string} minutes")
     public void iHaveCreatedAScheduledDelivery(final String weight, final String pickup,
                                                final String destination, final String minutes) {
-        final String scheduledAt = LocalDateTime.now().plusMinutes(Long.parseLong(minutes)).toString();
+        // the API takes local times of the services, whose images run with TZ=Europe/Rome
+        final String scheduledAt = LocalDateTime.now(ZoneId.of("Europe/Rome"))
+                .plusMinutes(Long.parseLong(minutes)).toString();
         assertThat(world.createScheduledDelivery(Double.parseDouble(weight), pickup, destination, scheduledAt))
                 .as("create scheduled delivery status").isEqualTo(201);
     }
