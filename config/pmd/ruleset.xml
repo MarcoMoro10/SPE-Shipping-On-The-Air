@@ -1,0 +1,79 @@
+<?xml version="1.0"?>
+<ruleset name="spe-shipping-on-the-air"
+         xmlns="http://pmd.sourceforge.net/ruleset/2.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://pmd.sourceforge.net/ruleset/2.0.0 https://pmd.sourceforge.io/ruleset_2_0_0.xsd">
+    <description>Bug-prone code, concurrency, performance and security. Style is Checkstyle's job.</description>
+
+    <rule ref="category/java/bestpractices.xml">
+        <!-- the services log to stdout, collected by Docker and Kubernetes -->
+        <exclude name="SystemPrintln"/>
+        <!-- assertion style: AssertJ messages, many asserts per scenario, asserts through VertxTestContext and ArchUnit -->
+        <exclude name="UnitTestAssertionsShouldIncludeMessage"/>
+        <exclude name="UnitTestContainsTooManyAsserts"/>
+        <exclude name="UnitTestShouldIncludeAssert"/>
+        <!-- async tests poll in loops -->
+        <exclude name="ControlFlowInTest"/>
+        <!-- single-method ports are not meant to be lambdas -->
+        <exclude name="ImplicitFunctionalInterface"/>
+        <!-- abstract marks base classes and non-instantiable holders such as Setup -->
+        <exclude name="AbstractClassWithoutAbstractMethod"/>
+        <exclude name="LooseCoupling"/>
+    </rule>
+
+    <rule ref="category/java/bestpractices.xml/LooseCoupling">
+        <properties>
+            <!-- ArchUnit's JavaClasses has no interface -->
+            <property name="allowedTypes" value="java.util.Properties,com.tngtech.archunit.core.domain.JavaClasses"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml">
+        <!-- accessor style of records, e.g. port() -->
+        <exclude name="AvoidFieldNameMatchingMethodName"/>
+        <!-- the adapters turn any failure into an HTTP error or a failed future -->
+        <exclude name="AvoidCatchingGenericException"/>
+        <!-- null marks an absent value, e.g. a drone without a delivery -->
+        <exclude name="NullAssignment"/>
+        <!-- the exceptions are never serialized -->
+        <exclude name="MissingSerialVersionUID"/>
+        <!-- DeliveryExceptions only groups nested exception types -->
+        <exclude name="MissingStaticMethodInNonInstantiatableClass"/>
+        <!-- the Cucumber runners are @Suite classes without methods -->
+        <exclude name="TestClassWithoutTestCases"/>
+        <!-- noise: JSON keys, routes and thresholds -->
+        <exclude name="AvoidDuplicateLiterals"/>
+        <exclude name="AvoidLiteralsInIfCondition"/>
+        <exclude name="AssignmentInOperand"/>
+        <exclude name="EmptyCatchBlock"/>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml/AssignmentInOperand">
+        <properties>
+            <!-- draining a queue: while ((x = queue.poll()) != null) -->
+            <property name="allowWhile" value="true"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/errorprone.xml/EmptyCatchBlock">
+        <properties>
+            <property name="allowCommentedBlocks" value="true"/>
+        </properties>
+    </rule>
+
+    <rule ref="category/java/multithreading.xml">
+        <!-- J2EE rule: the drone simulation and the tests run their own threads -->
+        <exclude name="DoNotUseThreads"/>
+        <!-- synchronized methods and volatile flags are the chosen locking style -->
+        <exclude name="AvoidSynchronizedAtMethodLevel"/>
+        <exclude name="AvoidUsingVolatile"/>
+        <!-- fires on every map, also those guarded by synchronized -->
+        <exclude name="UseConcurrentHashMap"/>
+    </rule>
+
+    <rule ref="category/java/performance.xml">
+        <exclude name="AvoidInstantiatingObjectsInLoops"/>
+    </rule>
+
+    <rule ref="category/java/security.xml"/>
+</ruleset>
