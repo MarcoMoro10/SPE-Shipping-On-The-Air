@@ -1,6 +1,6 @@
 services:
   zookeeper:
-    image: confluentinc/cp-zookeeper:latest
+    image: confluentinc/cp-zookeeper:7.5.3
     networks: [shipping_network]
     ports:
       - "2181:2181"
@@ -118,7 +118,7 @@ services:
     restart: unless-stopped
 
   prometheus:
-    image: prom/prometheus
+    image: prom/prometheus:v3.16.0
     networks: [shipping_network]
     ports:
       - "9090:9090"

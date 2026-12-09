@@ -18,7 +18,7 @@ spec:
     spec:
       containers:
         - name: zookeeper
-          image: confluentinc/cp-zookeeper:latest
+          image: confluentinc/cp-zookeeper:7.5.3
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 2181
@@ -140,7 +140,7 @@ spec:
     spec:
       containers:
         - name: prometheus
-          image: prom/prometheus
+          image: prom/prometheus:v3.16.0
           imagePullPolicy: IfNotPresent
           ports:
             - containerPort: 9090
