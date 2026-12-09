@@ -16,6 +16,7 @@ module.exports = {
     }],
     ['@semantic-release/exec', {
       prepareCmd: './gradlew "-PforceVersion=${nextRelease.version}" shadowJar',
+      publishCmd: 'echo "version=${nextRelease.version}" >> "$GITHUB_OUTPUT"',
     }],
   ],
 };
