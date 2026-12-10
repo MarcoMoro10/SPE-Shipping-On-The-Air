@@ -1,8 +1,3 @@
-.git
-**/.gradle
-**/.kotlin
-**/build
-**/target
-**/data
-node_modules
-.idea
+# the images only copy the jars built by gradle (./gradlew shadowJar)
+*
+!*/build/libs/*.jar

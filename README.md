@@ -27,11 +27,12 @@ Infrastructure: Kafka + ZooKeeper, Prometheus (9090). REST routes are versioned 
 
 ## Getting started
 
-Requirements: Docker Desktop (with Compose). The images build the services themselves, no local JDK needed.
+Requirements: Docker Desktop (with Compose). From the sources also JDK 25: the images copy the jars built by Gradle.
 
 From the sources (`docker-compose.override.yml` adds the builds; without `--build` Compose pulls the published `latest`):
 
 ```bash
+./gradlew shadowJar
 docker compose up --build
 curl http://localhost:8080/api/v1/health
 ```
@@ -39,7 +40,7 @@ curl http://localhost:8080/api/v1/health
 A published release, with the images from GHCR:
 
 ```bash
-VERSION=1.0.1 docker compose -f docker-compose.yml up
+VERSION=1.0.3 docker compose -f docker-compose.yml up
 ```
 
 Prometheus is at <http://localhost:9090>.
@@ -50,13 +51,14 @@ A published release: every GitHub release attaches `kubernetes.yaml`, with the i
 
 ```bash
 minikube start
-kubectl apply -f https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/download/v1.0.1/kubernetes.yaml
+kubectl apply -f https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/download/v1.0.3/kubernetes.yaml
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
 
 From the sources: the images built by Compose already have the names of the manifests, minikube only needs a copy.
 
 ```bash
+./gradlew shadowJar
 docker compose build
 minikube start
 for service in account-service session-service delivery-service api-gateway; do
