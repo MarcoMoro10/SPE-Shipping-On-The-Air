@@ -1,6 +1,6 @@
 [versions]
 vertx = "4.5.13"
-jackson = "2.18.2"
+jackson = "2.23.0"
 junit = "5.12.2"
 cucumber = "7.21.1"
 archunit = "1.4.1"
