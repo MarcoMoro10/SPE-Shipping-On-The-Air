@@ -26,4 +26,6 @@ tasks.register<Test>("e2eTest") {
     classpath = sourceSets.test.get().runtimeClasspath
     useJUnitPlatform()
     outputs.upToDateWhen { false }
+    // Setup builds the images from these jars when no stack is running
+    dependsOn(":account-service:shadowJar", ":session-service:shadowJar", ":delivery-service:shadowJar", ":api-gateway:shadowJar")
 }
