@@ -1,5 +1,5 @@
 [versions]
-vertx = "4.5.13"
+vertx = "4.5.37"
 jackson = "2.18.2"
 junit = "5.12.2"
 cucumber = "7.21.1"
