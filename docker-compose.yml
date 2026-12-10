@@ -14,7 +14,7 @@ services:
       retries: 30
 
   broker:
-    image: confluentinc/cp-kafka:7.9.11
+    image: confluentinc/cp-kafka:8.4.1
     networks: [shipping_network]
     ports:
       - "9092:9092"
