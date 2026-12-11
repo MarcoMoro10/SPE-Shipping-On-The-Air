@@ -7,6 +7,7 @@ import org.testcontainers.kafka.ConfluentKafkaContainer;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 
@@ -31,6 +32,11 @@ public final class KafkaTestSupport {
 
     public static KafkaConsumer<String, String> consumer(final Vertx vertx, final String topic,
                                                          final Consumer<JsonObject> handler) {
+        return consumer(vertx, Set.of(topic), handler);
+    }
+
+    public static KafkaConsumer<String, String> consumer(final Vertx vertx, final Set<String> topics,
+                                                         final Consumer<JsonObject> handler) {
         final Map<String, String> cfg = new HashMap<>();
         cfg.put("bootstrap.servers", brokerAddress());
         cfg.put("key.deserializer", "org.apache.kafka.common.serialization.StringDeserializer");
@@ -40,7 +46,7 @@ public final class KafkaTestSupport {
         cfg.put("enable.auto.commit", "true");
         final KafkaConsumer<String, String> consumer = KafkaConsumer.create(vertx, cfg);
         consumer.handler(rec -> handler.accept(new JsonObject(rec.value())));
-        consumer.subscribe(topic);
+        consumer.subscribe(topics);
         return consumer;
     }
 }
