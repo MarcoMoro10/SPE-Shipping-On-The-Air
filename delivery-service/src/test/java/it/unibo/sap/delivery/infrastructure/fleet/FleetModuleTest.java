@@ -62,6 +62,18 @@ class FleetModuleTest {
     }
 
     @Test
+    void rejectsADeliveryThatCannotArriveWithinTheDeadline() {
+        // 0.71 units at 0.01 units/s take 71 s, beyond a 1 minute deadline
+        final FleetAssignmentResult result = fleet.assignNearestDrone(
+                new FleetFeasibilityRequest("DLV-1", 2.0, 44.49, 11.34, 45.20, 11.34, 1));
+
+        assertFalse(result.assigned());
+        assertEquals("Delivery cannot be completed within the requested time", result.rejectionReason());
+        assertEquals(DroneStatus.AVAILABLE,
+                drones.findById(DroneId.of("DRN-NEAR")).orElseThrow().getStatus());
+    }
+
+    @Test
     void rejectsWhenNoDroneCanCarryThePackage() {
         final FleetAssignmentResult result = fleet.assignNearestDrone(pickupNear(99.0));
 

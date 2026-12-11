@@ -87,6 +87,24 @@ class DeliveryServiceImplTest {
     }
 
     @Test
+    void createScheduledInThePastIsBadRequest() {
+        final CreateDeliveryCommand cmd = new CreateDeliveryCommand("user-1", 2.0,
+                "via Emilia", 9, "via Veneto", 5, false, LocalDateTime.now().minusMinutes(1), 60);
+        final BadRequestException ex = assertThrows(BadRequestException.class,
+                () -> service.createDelivery(cmd));
+        assertEquals("Invalid shipping time", ex.getMessage());
+    }
+
+    @Test
+    void createScheduledBeyondTheSchedulingHorizonIsRejected() {
+        final CreateDeliveryCommand cmd = new CreateDeliveryCommand("user-1", 2.0,
+                "via Emilia", 9, "via Veneto", 5, false, LocalDateTime.now().plusDays(8), 60);
+        final ValidationRejectedException ex = assertThrows(ValidationRejectedException.class,
+                () -> service.createDelivery(cmd));
+        assertEquals("Shipping time exceeds the maximum scheduling horizon", ex.getMessage());
+    }
+
+    @Test
     void getDeliveryHidesDeliveriesOwnedByOthers() {
         final CreateDeliveryResult result = service.createDelivery(immediate("user-1", 2.0));
         assertTrue(service.getDelivery(result.deliveryId(), "user-1").isPresent());
