@@ -1,7 +1,10 @@
 package it.unibo.sap.account.infrastructure;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.buffer.Buffer;
+import io.vertx.core.http.HttpMethod;
 import io.vertx.core.json.JsonObject;
+import io.vertx.ext.web.client.HttpResponse;
 import io.vertx.ext.web.client.WebClient;
 import it.unibo.sap.account.application.AccountServiceImpl;
 import it.unibo.sap.account.support.InMemoryAccountRepository;
@@ -9,14 +12,14 @@ import org.junit.jupiter.api.AfterAll;
 import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 
-import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 /**
- * Integration test of the account-service health endpoint: {@code GET /api/v1/health} answers 200
- * with {@code {"status":"UP"}}.
+ * Integration test of the account-service HTTP adapter: {@code GET /api/v1/health} answers 200
+ * with {@code {"status":"UP"}}, malformed registrations are rejected and accounts are looked up by id.
  */
 class AccountServiceHealthTest {
 
@@ -31,9 +34,7 @@ class AccountServiceHealthTest {
         vertx = Vertx.vertx();
         final var controller = new AccountServiceController(
                 new AccountServiceImpl(new InMemoryAccountRepository()), 0);
-        final CompletableFuture<Void> deployed = new CompletableFuture<>();
-        vertx.deployVerticle(controller).onComplete(ar -> deployed.complete(null));
-        deployed.get(15, TimeUnit.SECONDS);
+        vertx.deployVerticle(controller).toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
         port = controller.port();
         webClient = WebClient.create(vertx);
     }
@@ -41,27 +42,59 @@ class AccountServiceHealthTest {
     @AfterAll
     static void stopService() throws Exception {
         if (vertx != null) {
-            final CompletableFuture<Void> closed = new CompletableFuture<>();
-            vertx.close().onComplete(ar -> closed.complete(null));
-            closed.get(15, TimeUnit.SECONDS);
+            vertx.close().toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
         }
     }
 
     @Test
     void healthEndpointReportsUp() throws Exception {
-        final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(port, HOST, "/api/v1/health").send().onComplete(ar -> {
-            if (ar.succeeded()) {
-                response.complete(new JsonObject()
-                        .put("statusCode", ar.result().statusCode())
-                        .put("body", ar.result().bodyAsJsonObject()));
-            } else {
-                response.completeExceptionally(ar.cause());
-            }
-        });
-        final JsonObject result = response.get(15, TimeUnit.SECONDS);
+        final HttpResponse<Buffer> response = send(HttpMethod.GET, "/api/v1/health", null);
 
-        assertEquals(200, result.getInteger("statusCode"));
-        assertEquals("UP", result.getJsonObject("body").getString("status"));
+        assertEquals(200, response.statusCode());
+        assertEquals("UP", response.bodyAsJsonObject().getString("status"));
+    }
+
+    @Test
+    void aRegistrationWithoutPasswordIsRejected() throws Exception {
+        final HttpResponse<Buffer> response =
+                send(HttpMethod.POST, "/api/v1/accounts", new JsonObject().put("username", "no-password"));
+
+        assertEquals(400, response.statusCode());
+        assertEquals("Missing or malformed username/password", response.bodyAsJsonObject().getString("error"));
+    }
+
+    @Test
+    void aRegistrationWithoutBodyIsRejected() throws Exception {
+        assertEquals(400, send(HttpMethod.POST, "/api/v1/accounts", null).statusCode());
+    }
+
+    @Test
+    void aRegisteredAccountCanBeLookedUpById() throws Exception {
+        final String accountId = send(HttpMethod.POST, "/api/v1/accounts",
+                new JsonObject().put("username", "lookup").put("password", "Secret#123"))
+                .bodyAsJsonObject().getString("accountId");
+
+        final HttpResponse<Buffer> response = send(HttpMethod.GET, "/api/v1/accounts/" + accountId, null);
+
+        assertEquals(200, response.statusCode());
+        final JsonObject account = response.bodyAsJsonObject();
+        assertEquals("lookup", account.getString("username"));
+        assertEquals("SENDER", account.getString("role"));
+        assertNotNull(account.getLong("whenCreated"));
+    }
+
+    @Test
+    void anUnknownAccountIsNotFound() throws Exception {
+        final HttpResponse<Buffer> response = send(HttpMethod.GET, "/api/v1/accounts/acc-unknown", null);
+
+        assertEquals(404, response.statusCode());
+        assertEquals("Account not found", response.bodyAsJsonObject().getString("error"));
+    }
+
+    private static HttpResponse<Buffer> send(final HttpMethod method, final String path, final JsonObject body)
+            throws Exception {
+        final var request = webClient.request(method, port, HOST, path);
+        return (body == null ? request.send() : request.sendJsonObject(body))
+                .toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
     }
 }
