@@ -56,9 +56,11 @@ FR-12 covers the two Admin monitoring stories (position, and status with the car
 | NFR-5 | Modularity | Bounded contexts keep clear boundaries | domain and application do not depend on infrastructure; ports live in domain or application, adapters in infrastructure; Python layers follow the same rule | `ArchitectureTests` (ArchUnit) in every Java service, import-linter `layers` contract in the session-service |
 | NFR-6 | Interoperability | The system is usable from any client, e.g. a browser | the public API is HTTP/JSON plus WebSocket, versioned under `/api/v1` and described by OpenAPI/AsyncAPI; the Python models are generated from the spec | system tests use only HTTP and WebSocket clients; the `python` job fails if the generated models differ from the spec. The project has no web UI |
 | NFR-7 | Latency | Tracking reflects the drone movement | positions are pushed (Kafka → gateway → WebSocket) at every simulation step, not polled | `ScheduledDeliveryTrackingIntegrationTest` (several `IN_PROGRESS` frames before `DELIVERED`), e2e tracking journey; the latency itself is not measured |
-| NFR-8 | Scalability | Domain events stay responsive as active drones grow | — | not verified: there is no load test on the number of drones |
-| NFR-9 | Durability | Deliveries survive a restart | deliveries are event-sourced; on restart an in-progress delivery starts again on a free drone and a scheduled one is cancelled with its reservation released | `DeliveryReplayTest`, `EventSourcedDeliveryRepositoryTest`, `DeliveryRecoveryServiceTest` |
-| NFR-10 | Observability | Health and metrics are exposed | liveness and readiness endpoints (readiness is 503 when a dependency is down); Prometheus metrics on 9400 and 9401 | `GatewayHealthIntegrationTest`, `PrometheusDeliveryMetricsTest`, `PrometheusGatewayMetricsTest`, `deploy-smoke` health check |
+| NFR-8 | Durability | Deliveries survive a restart | deliveries are event-sourced; on restart an in-progress delivery starts again on a free drone and a scheduled one is cancelled with its reservation released | `DeliveryReplayTest`, `EventSourcedDeliveryRepositoryTest`, `DeliveryRecoveryServiceTest` |
+| NFR-9 | Observability | Health and metrics are exposed | liveness and readiness endpoints (readiness is 503 when a dependency is down); Prometheus metrics on 9400 and 9401 | `GatewayHealthIntegrationTest`, `PrometheusDeliveryMetricsTest`, `PrometheusGatewayMetricsTest`, `deploy-smoke` health check |
+
+The quality story on in-process domain events staying responsive as the number of active drones grows is not
+taken as a requirement: there is no load test on the number of drones, so it is a known limitation.
 
 ## Process requirements
 
