@@ -78,8 +78,8 @@ class PrometheusGatewayMetricsTest {
         final CompletableFuture<Integer> done = new CompletableFuture<>();
         webClient.post(gwPort, HOST, "/api/v1/login")
                 .sendJsonObject(new io.vertx.core.json.JsonObject()
-                                .put("username", "nobody").put("password", "x"),
-                        ar -> done.complete(ar.succeeded() ? ar.result().statusCode() : -1));
+                                .put("username", "nobody").put("password", "x"))
+                .onComplete(ar -> done.complete(ar.succeeded() ? ar.result().statusCode() : -1));
         done.get(15, TimeUnit.SECONDS);
 
         final double after = metric("rest_requests");

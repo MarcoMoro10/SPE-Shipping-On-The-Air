@@ -208,12 +208,12 @@ public final class World {
 
     private void post(final String path, final JsonObject payload) {
         exchange(path, done -> webClient.post(Setup.GATEWAY_PORT, Setup.HOST, path)
-                .sendJsonObject(payload, ar -> complete(done, ar)));
+                .sendJsonObject(payload).onComplete(ar -> complete(done, ar)));
     }
 
     private void get(final String path) {
         exchange(path, done -> webClient.get(Setup.GATEWAY_PORT, Setup.HOST, path)
-                .send(ar -> complete(done, ar)));
+                .send().onComplete(ar -> complete(done, ar)));
     }
 
     private void exchange(final String path, final java.util.function.Consumer<CompletableFuture<JsonObject>> call) {

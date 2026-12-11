@@ -36,7 +36,7 @@ public class AccountServiceController extends AbstractVerticle implements InputA
 
         vertx.createHttpServer()
                 .requestHandler(router)
-                .listen(port, http -> {
+                .listen(port).onComplete(http -> {
                     if (http.succeeded()) {
                         port = http.result().actualPort();
                         System.out.println("account-service ready - port: " + port);

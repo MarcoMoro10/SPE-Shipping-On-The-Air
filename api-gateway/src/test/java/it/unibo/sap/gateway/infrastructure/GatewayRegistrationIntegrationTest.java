@@ -122,7 +122,7 @@ class GatewayRegistrationIntegrationTest {
 
     private JsonObject register(final JsonObject body) throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.post(gatewayPort, HOST, "/api/v1/accounts").sendJsonObject(body, ar -> {
+        webClient.post(gatewayPort, HOST, "/api/v1/accounts").sendJsonObject(body).onComplete(ar -> {
             if (ar.succeeded()) {
                 JsonObject parsed;
                 try {

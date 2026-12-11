@@ -5,6 +5,7 @@ import io.vertx.core.Future;
 import io.vertx.core.Promise;
 import io.vertx.core.eventbus.MessageConsumer;
 import io.vertx.core.http.ServerWebSocket;
+import io.vertx.core.http.ServerWebSocketHandshake;
 import io.vertx.core.json.JsonArray;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.Router;
@@ -73,10 +74,11 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
         router.get("/api/v1/user-sessions/:sessionId/admin/scheduling").handler(this::handleViewScheduling);
 
         final var server = vertx.createHttpServer();
+        server.webSocketHandshakeHandler(this::handleTrackingHandshake);
         server.webSocketHandler(this::handleTrackingRelay);
 
         server.requestHandler(router)
-                .listen(port, http -> {
+                .listen(port).onComplete(http -> {
                     if (http.succeeded()) {
                         port = http.result().actualPort();
                         System.out.println("api-gateway ready - port: " + port);
@@ -135,18 +137,19 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
         return new JsonObject().put("name", name).put("status", Boolean.TRUE.equals(up) ? "UP" : "DOWN");
     }
 
+    private void handleTrackingHandshake(final ServerWebSocketHandshake handshake) {
+        final String path = handshake.path();
+        final String sessionId = queryParam(handshake.query(), "sessionId");
+        if (path == null || !path.startsWith(TRACK_PREFIX) || sessionId == null || sessionId.isBlank()) {
+            handshake.reject();
+        } else {
+            handshake.accept();
+        }
+    }
+
     private void handleTrackingRelay(final ServerWebSocket clientSocket) {
-        final String path = clientSocket.path();
-        if (path == null || !path.startsWith(TRACK_PREFIX)) {
-            clientSocket.reject();
-            return;
-        }
-        final String trackingSessionId = path.substring(TRACK_PREFIX.length());
+        final String trackingSessionId = clientSocket.path().substring(TRACK_PREFIX.length());
         final String sessionId = queryParam(clientSocket.query(), "sessionId");
-        if (sessionId == null || sessionId.isBlank()) {
-            clientSocket.reject();
-            return;
-        }
         clientSocket.pause();
         vertx.executeBlocking(() -> sessionServiceProxy.introspect(sessionId), false)
                 .onComplete(ar -> {
@@ -185,9 +188,8 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
     private void openTrackingBridge(final ServerWebSocket clientSocket, final String trackingSessionId) {
         final Optional<String> deliveryId = deliveryServiceProxy.deliveryIdFor(trackingSessionId);
         if (deliveryId.isEmpty()) {
-            clientSocket.writeTextMessage(
-                    new JsonObject().put("error", "Unknown tracking session").encode(),
-                    ar -> clientSocket.close());
+            clientSocket.writeTextMessage(new JsonObject().put("error", "Unknown tracking session").encode())
+                    .onComplete(ar -> clientSocket.close());
             return;
         }
         final InputEventChannel bridge =
@@ -195,7 +197,7 @@ public class APIGatewayController extends AbstractVerticle implements InputAdapt
         final MessageConsumer<Object> consumer = vertx.eventBus().consumer(trackingSessionId, msg -> {
             final JsonObject event = (JsonObject) msg.body();
             if (isTerminalFrame(event)) {
-                clientSocket.writeTextMessage(event.encode(), ar -> clientSocket.close());
+                clientSocket.writeTextMessage(event.encode()).onComplete(ar -> clientSocket.close());
             } else {
                 clientSocket.writeTextMessage(event.encode());
             }

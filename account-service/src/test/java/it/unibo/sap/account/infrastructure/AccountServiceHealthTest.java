@@ -50,7 +50,7 @@ class AccountServiceHealthTest {
     @Test
     void healthEndpointReportsUp() throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(port, HOST, "/api/v1/health").send(ar -> {
+        webClient.get(port, HOST, "/api/v1/health").send().onComplete(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())

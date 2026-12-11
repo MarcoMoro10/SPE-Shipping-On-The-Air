@@ -51,7 +51,7 @@ public class AccountServiceProxy implements AccountService, OutputAdapter {
                 .put("password", password);
         webClient.post(port, host, "/api/v1/accounts")
                 .timeout(REQUEST_TIMEOUT_MS)
-                .sendJsonObject(body, ar -> {
+                .sendJsonObject(body).onComplete(ar -> {
                     if (ar.failed()) {
                         circuitBreaker.recordFailure();
                         future.complete(circuitOpenResponse());
