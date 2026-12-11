@@ -14,6 +14,7 @@ import io.vertx.kafka.client.producer.KafkaProducer;
 public final class FakeDeliveryKafka {
 
     private static final String TRACKING_SESSION_SUFFIX = "-TRK";
+    private static final String FORCED_ERROR_PREFIX = "err-";
 
     private final KafkaProducer<String, String> producer;
 
@@ -31,6 +32,9 @@ public final class FakeDeliveryKafka {
 
     private void onCreate(final JsonObject req) {
         final String requestId = req.getString("requestId");
+        if (rejectedAsForced(req, "create-delivery-requests-rejected")) {
+            return;
+        }
         if (req.getDouble("weight", 0.0) > 10.0) {
             post("create-delivery-requests-rejected", new JsonObject()
                     .put("requestId", requestId)
@@ -62,6 +66,9 @@ public final class FakeDeliveryKafka {
     private void onCancel(final JsonObject req) {
         final String requestId = req.getString("requestId");
         final String deliveryId = req.getString("deliveryId");
+        if (rejectedAsForced(req, "cancel-delivery-" + deliveryId + "-requests-rejected")) {
+            return;
+        }
         post("cancel-delivery-" + deliveryId + "-requests-approved", new JsonObject()
                 .put("requestId", requestId).put("deliveryId", deliveryId).put("status", "CANCELLED"));
     }
@@ -69,9 +76,25 @@ public final class FakeDeliveryKafka {
     private void onTrack(final JsonObject req) {
         final String requestId = req.getString("requestId");
         final String deliveryId = req.getString("deliveryId");
+        if (rejectedAsForced(req, "delivery-" + deliveryId + "-tracking-requests-rejected")) {
+            return;
+        }
         post("delivery-" + deliveryId + "-tracking-requests-approved", new JsonObject()
                 .put("requestId", requestId).put("deliveryId", deliveryId)
                 .put("trackingSessionId", trackingSessionFor(deliveryId)));
+    }
+
+    // a session "err-<TYPE>" makes the command fail with errorType TYPE
+    private boolean rejectedAsForced(final JsonObject req, final String rejectedTopic) {
+        final String sessionId = req.getString("sessionId", "");
+        if (!sessionId.startsWith(FORCED_ERROR_PREFIX)) {
+            return false;
+        }
+        post(rejectedTopic, new JsonObject()
+                .put("requestId", req.getString("requestId"))
+                .put("reason", "Forced failure")
+                .put("errorType", sessionId.substring(FORCED_ERROR_PREFIX.length())));
+        return true;
     }
 
     private void post(final String topic, final JsonObject payload) {
