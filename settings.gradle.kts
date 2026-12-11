@@ -18,7 +18,6 @@ dependencyResolutionManagement {
 include(
     "commons",
     "account-service",
-    "session-service",
     "session-service-py",
     "delivery-service",
     "api-gateway",

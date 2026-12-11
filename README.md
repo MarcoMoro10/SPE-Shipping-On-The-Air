@@ -11,14 +11,14 @@ adapted for the SPE (Software Process Engineering) exam with a CI/CD process.
 
 ## Architecture
 
-Microservices in Java 25 + Vert.x 4.5, designed with DDD and hexagonal architecture, communicating over REST and
-Apache Kafka.
+Microservices in Java 25 + Vert.x 4.5 (session-service in Python 3.14 + FastAPI), designed with DDD and hexagonal
+architecture, communicating over REST and Apache Kafka.
 
 | Service            | Responsibility                                                         | Ports                                  |
 |--------------------|------------------------------------------------------------------------|----------------------------------------|
 | `api-gateway`      | Single client entrypoint, REST routing and WebSocket tracking          | 8080 (HTTP), 9401 (metrics)            |
 | `account-service`  | Users context: registration, accounts and roles (sender/admin)         | 9000                                   |
-| `session-service`  | Login and user sessions                                                | 9001                                   |
+| `session-service`  | Login and user sessions (Python)                                       | 9001                                   |
 | `delivery-service` | Deliveries and Fleet contexts, drone simulation, Kafka request/reply   | 9002, 9003 (admin), 9400 (metrics)     |
 
 Infrastructure: Kafka (KRaft), Prometheus (9090). REST routes are versioned under `/api/v1`.
