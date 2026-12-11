@@ -35,7 +35,7 @@ public class SessionServiceController extends AbstractVerticle implements InputA
 
         vertx.createHttpServer()
                 .requestHandler(router)
-                .listen(port, http -> {
+                .listen(port).onComplete(http -> {
                     if (http.succeeded()) {
                         port = http.result().actualPort();
                         System.out.println("session-service ready - port: " + port);

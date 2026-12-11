@@ -44,7 +44,7 @@ public class FleetMonitoringController extends AbstractVerticle implements Input
 
         vertx.createHttpServer()
                 .requestHandler(router)
-                .listen(port, http -> {
+                .listen(port).onComplete(http -> {
                     if (http.succeeded()) {
                         port = http.result().actualPort();
                         System.out.println("fleet-monitoring (admin) ready - port: " + port);

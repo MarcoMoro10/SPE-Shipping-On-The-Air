@@ -1,6 +1,7 @@
 package it.unibo.sap.gateway.infrastructure;
 
 import io.vertx.core.Vertx;
+import io.vertx.core.http.WebSocket;
 import io.vertx.core.http.WebSocketClient;
 import io.vertx.core.json.JsonObject;
 import io.vertx.ext.web.Router;
@@ -134,20 +135,22 @@ class TrackingAuthorizationIntegrationTest {
     @Test
     void theOwnerOpensExactlyOneRelayChannel() throws Exception {
         final int before = deliveryProxy.eventChannelsOpened.get();
-        final CompletableFuture<Void> connected = new CompletableFuture<>();
+        final CompletableFuture<WebSocket> connected = new CompletableFuture<>();
         wsClient.connect(gatewayPort, HOST, "/api/v1/track/" + TRACKING_SESSION_ID + "?sessionId=" + OWNER_SESSION)
                 .onSuccess(ws -> {
                     ws.writeTextMessage(new JsonObject().put("deliveryId", DELIVERY_ID).encode());
-                    connected.complete(null);
+                    connected.complete(ws);
                 })
                 .onFailure(connected::completeExceptionally);
-        connected.get(15, TimeUnit.SECONDS);
+        final WebSocket socket = connected.get(15, TimeUnit.SECONDS);
 
         for (int i = 0; i < 50 && deliveryProxy.eventChannelsOpened.get() == before; i++) {
             Thread.sleep(100);
         }
         assertEquals(before + 1, deliveryProxy.eventChannelsOpened.get(),
                 "the owner's authorized handshake opens the Kafka relay channel");
+        // Vert.x 5 shuts the server down gracefully: an open socket would hold vertx.close() for 30s
+        socket.close().toCompletionStage().toCompletableFuture().get(15, TimeUnit.SECONDS);
     }
 
     private static boolean rejected(final CompletableFuture<Void> connected) {

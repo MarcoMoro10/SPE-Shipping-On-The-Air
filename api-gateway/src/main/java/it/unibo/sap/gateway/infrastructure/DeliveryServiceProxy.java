@@ -229,7 +229,7 @@ public class DeliveryServiceProxy implements DeliveryService, OutputAdapter {
         final CompletableFuture<JsonObject> future = new CompletableFuture<>();
         webClient.get(p, host, path)
                 .putHeader(SESSION_ID_HEADER, sessionId)
-                .timeout(ADMIN_TIMEOUT_MS).send(ar -> {
+                .timeout(ADMIN_TIMEOUT_MS).send().onComplete(ar -> {
                     if (ar.succeeded()) {
                         final int status = ar.result().statusCode();
                         if (status == 200) {

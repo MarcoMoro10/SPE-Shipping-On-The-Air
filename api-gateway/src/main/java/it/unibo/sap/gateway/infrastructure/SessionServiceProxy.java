@@ -44,7 +44,7 @@ public class SessionServiceProxy implements SessionService, OutputAdapter {
         final JsonObject body = new JsonObject().put("username", username).put("password", password);
         webClient.post(port, host, "/api/v1/login")
                 .timeout(LOGIN_TIMEOUT_MS)
-                .sendJsonObject(body, ar -> {
+                .sendJsonObject(body).onComplete(ar -> {
                     if (ar.succeeded()) {
                         future.complete(bodyWithStatus(ar.result()));
                     } else {
@@ -68,7 +68,7 @@ public class SessionServiceProxy implements SessionService, OutputAdapter {
         final CompletableFuture<Optional<ValidatedCaller>> future = new CompletableFuture<>();
         webClient.get(port, host, SESSIONS_PATH + sessionId)
                 .timeout(INTROSPECT_TIMEOUT_MS)
-                .send(ar -> {
+                .send().onComplete(ar -> {
                     if (ar.succeeded() && ar.result().statusCode() == 200) {
                         final JsonObject b = ar.result().bodyAsJsonObject();
                         future.complete(Optional.of(

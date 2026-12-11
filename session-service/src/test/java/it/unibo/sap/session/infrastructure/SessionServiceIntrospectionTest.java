@@ -94,13 +94,13 @@ class SessionServiceIntrospectionTest {
 
     private JsonObject get(final String path) throws Exception {
         final CompletableFuture<JsonObject> done = new CompletableFuture<>();
-        webClient.get(port, HOST, path).send(ar -> complete(done, ar));
+        webClient.get(port, HOST, path).send().onComplete(ar -> complete(done, ar));
         return done.get(15, TimeUnit.SECONDS);
     }
 
     private JsonObject post(final String path, final JsonObject body) throws Exception {
         final CompletableFuture<JsonObject> done = new CompletableFuture<>();
-        webClient.post(port, HOST, path).sendJsonObject(body, ar -> complete(done, ar));
+        webClient.post(port, HOST, path).sendJsonObject(body).onComplete(ar -> complete(done, ar));
         return done.get(15, TimeUnit.SECONDS);
     }
 

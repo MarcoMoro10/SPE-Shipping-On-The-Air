@@ -121,7 +121,7 @@ class GatewayHealthIntegrationTest {
     void livenessIs200EvenWhenADependencyIsDown() throws Exception {
         DELIVERY_HEALTHY.set(false);
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(gatewayPort, HOST, "/api/v1/health/live").send(ar -> {
+        webClient.get(gatewayPort, HOST, "/api/v1/health/live").send().onComplete(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())
@@ -138,7 +138,7 @@ class GatewayHealthIntegrationTest {
 
     private JsonObject getGatewayHealth() throws Exception {
         final CompletableFuture<JsonObject> response = new CompletableFuture<>();
-        webClient.get(gatewayPort, HOST, "/api/v1/health").send(ar -> {
+        webClient.get(gatewayPort, HOST, "/api/v1/health").send().onComplete(ar -> {
             if (ar.succeeded()) {
                 response.complete(new JsonObject()
                         .put("statusCode", ar.result().statusCode())

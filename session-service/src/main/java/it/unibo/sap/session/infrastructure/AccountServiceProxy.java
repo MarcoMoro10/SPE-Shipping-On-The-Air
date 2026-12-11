@@ -27,7 +27,7 @@ public class AccountServiceProxy implements AccountService, OutputAdapter {
                 .put("username", username)
                 .put("password", password);
         webClient.post(port, host, "/api/v1/accounts/login")
-                .sendJsonObject(body, ar -> {
+                .sendJsonObject(body).onComplete(ar -> {
                     if (ar.succeeded() && ar.result().statusCode() == 200) {
                         future.complete(Optional.of(ar.result().bodyAsJsonObject()));
                     } else {

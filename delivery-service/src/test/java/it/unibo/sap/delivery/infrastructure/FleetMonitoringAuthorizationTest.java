@@ -65,7 +65,7 @@ class FleetMonitoringAuthorizationTest {
         if (sessionId != null) {
             request = request.putHeader("X-Session-Id", sessionId);
         }
-        request.send(ar -> {
+        request.send().onComplete(ar -> {
             if (ar.succeeded()) {
                 future.complete(ar.result());
             } else {

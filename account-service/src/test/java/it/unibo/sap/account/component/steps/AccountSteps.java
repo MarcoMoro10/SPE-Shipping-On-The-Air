@@ -64,7 +64,7 @@ public class AccountSteps {
         final CompletableFuture<JsonObject> done = new CompletableFuture<>();
         ctx.webClient()
                 .post(ctx.port(), ctx.host(), path)
-                .sendJsonObject(payload, ar -> {
+                .sendJsonObject(payload).onComplete(ar -> {
                     if (ar.succeeded()) {
                         final JsonObject body = safeJson(ar.result().bodyAsString());
                         done.complete(body.put("_statusCode", ar.result().statusCode()));

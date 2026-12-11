@@ -24,7 +24,7 @@ public class SessionValidatorProxy implements SessionValidatorPort, OutputAdapte
     public Optional<ValidatedCaller> validate(final String sessionId) {
         final CompletableFuture<Optional<ValidatedCaller>> future = new CompletableFuture<>();
         webClient.get(sessionPort, sessionHost, "/api/v1/user-sessions/" + sessionId)
-                .send(ar -> {
+                .send().onComplete(ar -> {
                     if (ar.succeeded() && ar.result().statusCode() == 200) {
                         final JsonObject body = ar.result().bodyAsJsonObject();
                         future.complete(Optional.of(new ValidatedCaller(
