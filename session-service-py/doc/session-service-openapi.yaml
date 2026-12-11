@@ -20,11 +20,7 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  status:
-                    type: string
-                    example: UP
+                $ref: '#/components/schemas/Health'
   /api/v1/login:
     post:
       summary: Authenticate and coin a session
@@ -33,34 +29,26 @@ paths:
         content:
           application/json:
             schema:
-              type: object
-              required: [username, password]
-              properties:
-                username:
-                  type: string
-                password:
-                  type: string
+              $ref: '#/components/schemas/LoginRequest'
       responses:
         '200':
           description: Session created
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  sessionId:
-                    type: string
-                  accountId:
-                    type: string
-                  role:
-                    type: string
-                    enum: [SENDER, ADMIN]
-                  links:
-                    type: object
+                $ref: '#/components/schemas/LoginResponse'
         '400':
           description: Missing username or password
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
         '401':
           description: Invalid credentials
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
   /api/v1/user-sessions/{sessionId}:
     get:
       summary: Introspect a session (resolve identity)
@@ -79,12 +67,59 @@ paths:
           content:
             application/json:
               schema:
-                type: object
-                properties:
-                  accountId:
-                    type: string
-                  role:
-                    type: string
-                    enum: [SENDER, ADMIN]
+                $ref: '#/components/schemas/Identity'
         '401':
           description: Invalid or expired session
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Error'
+components:
+  schemas:
+    Health:
+      type: object
+      required: [status]
+      properties:
+        status:
+          type: string
+          example: UP
+    LoginRequest:
+      type: object
+      required: [username, password]
+      properties:
+        username:
+          type: string
+        password:
+          type: string
+    Role:
+      type: string
+      enum: [SENDER, ADMIN]
+    LoginResponse:
+      type: object
+      required: [sessionId, accountId, role, links]
+      properties:
+        sessionId:
+          type: string
+        accountId:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+        links:
+          type: object
+          description: Links to the use cases of the role
+          additionalProperties:
+            type: string
+    Identity:
+      type: object
+      required: [accountId, role]
+      properties:
+        accountId:
+          type: string
+        role:
+          $ref: '#/components/schemas/Role'
+    Error:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: string

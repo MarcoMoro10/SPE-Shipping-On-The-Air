@@ -5,7 +5,14 @@ from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from session_service.application.service import InvalidCredentialsError, SessionService
 from session_service.domain.session import Session, SessionId
-from session_service.infrastructure.api_models import Health, Identity, LoginRequest, LoginResponse
+from session_service.infrastructure.api_models import (
+    Error,
+    Health,
+    Identity,
+    LoginRequest,
+    LoginResponse,
+    Role,
+)
 
 MISSING_CREDENTIALS = "Missing username or password"
 
@@ -15,11 +22,11 @@ def create_app(service: SessionService) -> FastAPI:
 
     @app.exception_handler(StarletteHTTPException)
     async def http_error(_: Request, exc: StarletteHTTPException) -> JSONResponse:
-        return JSONResponse({"error": exc.detail}, status_code=exc.status_code)
+        return _error(exc.status_code, exc.detail)
 
     @app.exception_handler(RequestValidationError)
     async def invalid_request(_: Request, __: RequestValidationError) -> JSONResponse:
-        return JSONResponse({"error": MISSING_CREDENTIALS}, status_code=400)
+        return _error(400, MISSING_CREDENTIALS)
 
     @app.get("/api/v1/health")
     def health() -> Health:
@@ -36,7 +43,7 @@ def create_app(service: SessionService) -> FastAPI:
         return LoginResponse(
             sessionId=session.id.value,
             accountId=session.account_id,
-            role=session.role,
+            role=Role(session.role),
             links=_links(session),
         )
 
@@ -45,20 +52,24 @@ def create_app(service: SessionService) -> FastAPI:
         session = service.get_session(SessionId(session_id))
         if session is None:
             raise HTTPException(401, "Invalid or expired session")
-        return Identity(accountId=session.account_id, role=session.role)
+        return Identity(accountId=session.account_id, role=Role(session.role))
 
     return app
+
+
+def _error(status_code: int, message: str) -> JSONResponse:
+    return JSONResponse(Error(error=message).model_dump(), status_code=status_code)
 
 
 def _links(session: Session) -> dict[str, str]:
     base = f"/api/v1/user-sessions/{session.id.value}"
     match session.role:
-        case "SENDER":
+        case Role.SENDER:
             return {
                 "createDeliveryLink": f"{base}/create-delivery",
                 "trackDeliveryLink": f"{base}/track-delivery",
             }
-        case "ADMIN":
+        case Role.ADMIN:
             return {"fleetLink": f"{base}/admin/fleet", "schedulingLink": f"{base}/admin/scheduling"}
         case _:
             return {}
