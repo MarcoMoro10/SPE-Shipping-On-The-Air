@@ -71,7 +71,7 @@ kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ## Documentation
 
 - API contracts: [api-gateway](api-gateway/doc/gateway-openapi.yaml), [account-service](account-service/doc/account-service-openapi.yaml),
-  [session-service](session-service/doc/session-service-openapi.yaml) (OpenAPI),
+  [session-service](session-service-py/doc/session-service-openapi.yaml) (OpenAPI),
   [delivery-service](delivery-service/doc/asyncapi.yaml) (AsyncAPI)
 - Domain: [user stories](doc/user_stories.md), [user journeys](doc/user_journeys.md),
   [ubiquitous language](doc/ubiquitous_language.md)
