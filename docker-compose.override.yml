@@ -9,7 +9,7 @@ services:
   session-service:
     build:
       context: .
-      dockerfile: session-service/Dockerfile
+      dockerfile: session-service-py/Dockerfile
 
   delivery-service:
     build:
