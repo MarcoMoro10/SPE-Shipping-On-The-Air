@@ -34,3 +34,10 @@ build/
 .DS_Store
 
 data/
+### Python ###
+.venv/
+__pycache__/
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
+.coverage
