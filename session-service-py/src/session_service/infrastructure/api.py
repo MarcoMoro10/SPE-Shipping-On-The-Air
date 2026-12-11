@@ -63,13 +63,14 @@ def _error(status_code: int, message: str) -> JSONResponse:
 
 def _links(session: Session) -> dict[str, str]:
     base = f"/api/v1/user-sessions/{session.id.value}"
-    match session.role:
+    match Role(session.role):
         case Role.SENDER:
             return {
                 "createDeliveryLink": f"{base}/create-delivery",
                 "trackDeliveryLink": f"{base}/track-delivery",
             }
         case Role.ADMIN:
-            return {"fleetLink": f"{base}/admin/fleet", "schedulingLink": f"{base}/admin/scheduling"}
-        case _:
-            return {}
+            return {
+                "fleetLink": f"{base}/admin/fleet",
+                "schedulingLink": f"{base}/admin/scheduling",
+            }
