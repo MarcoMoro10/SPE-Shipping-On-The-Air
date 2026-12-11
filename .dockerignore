@@ -1,3 +1,8 @@
-# the images only copy the jars built by gradle (./gradlew shadowJar)
+# the Java images only copy the jars built by gradle (./gradlew shadowJar), the Python one its sources
 *
 !*/build/libs/*.jar
+!session-service-py/pyproject.toml
+!session-service-py/poetry.lock
+!session-service-py/poetry.toml
+!session-service-py/src
+**/__pycache__
