@@ -19,6 +19,7 @@ include(
     "commons",
     "account-service",
     "session-service",
+    "session-service-py",
     "delivery-service",
     "api-gateway",
     "system-end-to-end",
