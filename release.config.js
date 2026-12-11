@@ -8,7 +8,6 @@ module.exports = {
     ['@semantic-release/github', {
       assets: [
         'account-service/build/libs/account-service.jar',
-        'session-service/build/libs/session-service.jar',
         'delivery-service/build/libs/delivery-service.jar',
         'api-gateway/build/libs/api-gateway.jar',
         '*/doc/*.yaml',

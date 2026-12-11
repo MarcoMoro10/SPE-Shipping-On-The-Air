@@ -12,7 +12,7 @@ jacoco {
 }
 
 dependencies {
-    listOf("account-service", "session-service", "delivery-service", "api-gateway")
+    listOf("account-service", "delivery-service", "api-gateway")
         .forEach { jacocoAggregation(project(":$it")) }
 }
 
