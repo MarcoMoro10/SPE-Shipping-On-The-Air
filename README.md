@@ -21,7 +21,7 @@ Apache Kafka.
 | `session-service`  | Login and user sessions                                                | 9001                                   |
 | `delivery-service` | Deliveries and Fleet contexts, drone simulation, Kafka request/reply   | 9002, 9003 (admin), 9400 (metrics)     |
 
-Infrastructure: Kafka + ZooKeeper, Prometheus (9090). REST routes are versioned under `/api/v1`.
+Infrastructure: Kafka (KRaft), Prometheus (9090). REST routes are versioned under `/api/v1`.
 
 ![Core system](doc/core_system_v3.drawio.png)
 
