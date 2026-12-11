@@ -3,6 +3,20 @@
   "extends": ["config:recommended"],
   "semanticCommits": "enabled",
   "labels": ["dependencies"],
+  "ignorePaths": ["**/node_modules/**"],
+  "kubernetes": {
+    "managerFilePatterns": ["/^kubernetes/.+\\.yaml$/"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Kafka image of the Testcontainers tests, kept equal to the compose and kubernetes one",
+      "managerFilePatterns": ["/src/test/java/.+\\.java$/"],
+      "matchStrings": ["\"(?<depName>confluentinc/cp-kafka):(?<currentValue>[^\"]+)\""],
+      "datasourceTemplate": "docker",
+      "versioningTemplate": "docker"
+    }
+  ],
   "packageRules": [
     {
       "matchUpdateTypes": ["minor", "patch"],
