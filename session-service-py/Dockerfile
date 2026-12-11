@@ -1,10 +1,10 @@
-FROM python:3.14-slim AS build
+FROM python:3.15-slim AS build
 RUN pip install --no-cache-dir "poetry>=2,<3"
 WORKDIR /project
 COPY session-service-py/pyproject.toml session-service-py/poetry.lock session-service-py/poetry.toml ./
 RUN poetry install --only main --no-root --no-interaction
 
-FROM python:3.14-slim
+FROM python:3.15-slim
 RUN useradd --system app
 WORKDIR /project
 COPY --from=build /project/.venv .venv
