@@ -2,34 +2,62 @@
 
 [![CI/CD](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/actions/workflows/ci-cd.yml/badge.svg?branch=main)](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/actions/workflows/ci-cd.yml)
 [![codecov](https://codecov.io/gh/MarcoMoro10/SPE-Shipping-On-The-Air/graph/badge.svg)](https://codecov.io/gh/MarcoMoro10/SPE-Shipping-On-The-Air)
+[![Release](https://img.shields.io/github/v/release/MarcoMoro10/SPE-Shipping-On-The-Air)](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/latest)
+[![License](https://img.shields.io/github/license/MarcoMoro10/SPE-Shipping-On-The-Air)](LICENSE)
 
 Drone delivery system: senders register, request immediate or scheduled deliveries and track them in real time,
 while admins monitor the fleet and the automatic scheduling. Drones are simulated inside the delivery-service.
 
-The project started as the SAP (Software Platform and Architecture) assignment, whose history it keeps, and is being
-adapted for the SPE (Software Process Engineering) exam with a CI/CD process.
+The project started as the SAP (Software Platform and Architecture) assignment, whose history it keeps, and was
+adapted for the SPE (Software Process Engineering) exam with a CI/CD process: Gradle build for both platforms,
+automated tests at three levels, automatic releases and deployment on Docker Compose and Kubernetes.
 
 ## Architecture
 
-Microservices in Java 25 + Vert.x 4.5 (session-service in Python 3.14 + FastAPI), designed with DDD and hexagonal
-architecture, communicating over REST and Apache Kafka.
+Microservices designed with DDD and hexagonal architecture, communicating over REST and Apache Kafka. Two target
+platforms: the JVM (Java 25, Vert.x 5) and CPython (Python 3.14, FastAPI).
 
-| Service            | Responsibility                                                         | Ports                                  |
-|--------------------|------------------------------------------------------------------------|----------------------------------------|
-| `api-gateway`      | Single client entrypoint, REST routing and WebSocket tracking          | 8080 (HTTP), 9401 (metrics)            |
-| `account-service`  | Users context: registration, accounts and roles (sender/admin)         | 9000                                   |
-| `session-service`  | Login and user sessions (Python)                                       | 9001                                   |
-| `delivery-service` | Deliveries and Fleet contexts, drone simulation, Kafka request/reply   | 9002, 9003 (admin), 9400 (metrics)     |
+| Service            | Platform | Responsibility                                                       | Ports                              |
+|--------------------|----------|----------------------------------------------------------------------|------------------------------------|
+| `api-gateway`      | Java     | Single client entrypoint, REST routing and WebSocket tracking        | 8080 (HTTP), 9401 (metrics)        |
+| `account-service`  | Java     | Users context: registration, accounts and roles (sender/admin)       | 9000                               |
+| `session-service`  | Python   | Login and user sessions                                              | 9001                               |
+| `delivery-service` | Java     | Deliveries and Fleet contexts, drone simulation, Kafka request/reply | 9002, 9003 (admin), 9400 (metrics) |
 
-Infrastructure: Kafka (KRaft), Prometheus (9090). REST routes are versioned under `/api/v1`.
+Infrastructure: Kafka 8.4 (KRaft), Prometheus (9090). REST routes are versioned under `/api/v1`.
 
 ![Core system](doc/core_system_v3.drawio.png)
 
+## Repository layout
+
+The code of each platform lives in its own modules; Gradle drives both.
+
+```
+account-service/       Java    Users context
+delivery-service/      Java    Deliveries and Fleet contexts, drone simulation
+api-gateway/           Java    edge router and WebSocket relay
+commons/               Java    shared DDD and hexagonal building blocks
+system-end-to-end/     Java    system tests (Cucumber, JUnit) on the Compose stack
+session-service-py/    Python  login and sessions (Poetry; models generated from its OpenAPI spec)
+buildSrc/              Gradle convention plugins (toolchain, locking, Checkstyle, PMD, JaCoCo, fat jar)
+gradle/                version catalog and wrapper
+config/                Checkstyle and PMD rules
+kubernetes/            Kubernetes manifests
+doc/                   requirements, domain and quality documents, diagrams
+.github/workflows/     CI/CD pipeline
+```
+
+Each service keeps its API contract in `<service>/doc/`. The Node files in the root (`package.json`,
+`commitlint.config.js`, `release.config.js`) only serve commit linting and releases.
+
 ## Getting started
 
-Requirements: Docker Desktop (with Compose). From the sources also JDK 25: the images copy the jars built by Gradle.
+Requirements: Docker Desktop (with Compose). To build from the sources also JDK 25; Python 3.13+ with Poetry 2
+only to build and test the session-service outside Docker (`-x :session-service-py:check` skips it). On Windows use `.\gradlew.bat` instead of `./gradlew`.
 
-From the sources (`docker-compose.override.yml` adds the builds; without `--build` Compose pulls the published `latest`):
+### Docker Compose
+
+From the sources (`docker-compose.override.yml` adds the builds; the Java images copy the jars built by Gradle):
 
 ```bash
 ./gradlew shadowJar
@@ -37,13 +65,13 @@ docker compose up --build
 curl http://localhost:8080/api/v1/health
 ```
 
-A published release, with the images from GHCR:
+A published release, with the images from GHCR (`-f` skips the override; without `VERSION` it runs `latest`):
 
 ```bash
-VERSION=1.0.3 docker compose -f docker-compose.yml up
+VERSION=1.1.0 docker compose -f docker-compose.yml up
 ```
 
-Prometheus is at <http://localhost:9090>.
+Prometheus is at <http://localhost:9090>. `docker compose down -v` stops the stack and deletes its data.
 
 ### Kubernetes (minikube)
 
@@ -51,7 +79,8 @@ A published release: every GitHub release attaches `kubernetes.yaml`, with the i
 
 ```bash
 minikube start
-kubectl apply -f https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/download/v1.0.3/kubernetes.yaml
+kubectl apply -f https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/latest/download/kubernetes.yaml
+kubectl -n shipping-on-the-air wait --for=condition=Available deployment --all --timeout=10m
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
 
@@ -68,8 +97,62 @@ kubectl apply -f kubernetes/
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
 
+### Trying the API
+
+Register with `POST /api/v1/accounts`, log in with `POST /api/v1/login` and use the returned `sessionId` in the
+`/api/v1/user-sessions/{sessionId}/...` routes; the admin account `admin-1` / `Admin#123` is pre-loaded.
+`track-delivery` returns a `webSocketUrl`: open it and send a first message to receive the drone positions.
+The routes are described in the [gateway OpenAPI](api-gateway/doc/gateway-openapi.yaml).
+
+## Build and tests
+
+| Command                                       | What it does                                                         |
+|-----------------------------------------------|----------------------------------------------------------------------|
+| `./gradlew build`                             | compiles both platforms, runs unit and integration tests and the static analysis |
+| `./gradlew test`                              | unit and component tests (JUnit, Cucumber, ArchUnit, pytest)         |
+| `./gradlew integrationTest`                   | Kafka integration tests on Testcontainers (needs Docker)             |
+| `./gradlew e2eTest`                           | system tests on the Compose stack, started and removed if not running |
+| `./gradlew testCodeCoverageReport`            | aggregated JaCoCo report (unit and integration) for Codecov          |
+| `./gradlew checkstyleMain pmdMain`            | Java static analysis only                                            |
+| `./gradlew :session-service-py:check`         | ruff, mypy, import-linter and pytest with coverage                   |
+| `./gradlew shadowJar`                         | fat jars in `*/build/libs/`, used by the Docker images               |
+
+Unit and integration tests bind random ports and start their own Kafka on Testcontainers, so several builds can
+run on the same machine. The e2e tests need a fresh stack: run `docker compose down -v` before them.
+
+## Development process
+
+- **Branching**: GitHub Flow. `main` is protected and always releasable; every change arrives through a short-lived
+  branch and a pull request whose required checks must pass.
+- **Commits**: [Conventional Commits](https://www.conventionalcommits.org/), checked by commitlint in CI and by a
+  husky hook on the developer machine (`npm ci` installs it).
+- **Merging**: rebase and merge only, so `main` has a linear history and every commit reaches the release tooling.
+- **Versioning**: semantic-release computes the version from the commits (`feat` minor, `fix` patch, `!` major)
+  and tags `vX.Y.Z`; Gradle reads it from the tags.
+- **Dependencies**: locked (Gradle lockfiles, `poetry.lock`, `package-lock.json`) and updated by Renovate pull
+  requests, merged automatically for minor and patch updates when the checks pass.
+
+## CI/CD
+
+One workflow, [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), on pull requests and on `main`:
+
+| Job            | What it checks or produces                                                                    |
+|----------------|-----------------------------------------------------------------------------------------------|
+| `commitlint`   | commit messages of the pull request                                                           |
+| `build`        | Java build, unit tests and static analysis on Linux, Windows and macOS                        |
+| `python`       | session-service on Python 3.13 and 3.14 on the same three systems; generated models up to date |
+| `integration`  | Kafka integration tests on Testcontainers                                                     |
+| `e2e`          | system tests on the Compose stack                                                             |
+| `coverage`     | aggregated coverage uploaded to Codecov (target 80%)                                          |
+| `deploy-smoke` | deploys the stack on minikube and checks its health                                           |
+| `release`      | on `main`: semantic-release creates the GitHub release with jars, API specs and `kubernetes.yaml` |
+| `images`       | after a release: pushes the four images to GHCR with the version and `latest` tags            |
+
+Pull requests from forks run the same checks without access to secrets; only pushes to `main` release.
+
 ## Documentation
 
+- Requirements: [functional, non-functional and process requirements with their definition of done](doc/requirements.md)
 - API contracts: [api-gateway](api-gateway/doc/gateway-openapi.yaml), [account-service](account-service/doc/account-service-openapi.yaml),
   [session-service](session-service-py/doc/session-service-openapi.yaml) (OpenAPI),
   [delivery-service](delivery-service/doc/asyncapi.yaml) (AsyncAPI)
