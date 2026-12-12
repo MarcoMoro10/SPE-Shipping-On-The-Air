@@ -26,7 +26,7 @@ platforms: the JVM (Java 25, Vert.x 5) and CPython (Python 3.14, FastAPI).
 
 Infrastructure: Kafka 8.4 (KRaft), Prometheus (9090). REST routes are versioned under `/api/v1`.
 
-![Core system](doc/core_system_v3.drawio.png)
+![Core system](doc/core_system_SPE.drawio.png)
 
 ## Repository layout
 
@@ -163,7 +163,7 @@ Pull requests from forks run the same checks without access to secrets; only pus
 - Quality: [quality attribute scenarios](doc/quality_attribute_scenarios.md),
   [service level objectives](doc/service_level_objectives.md)
 - Diagrams: [account-service](doc/account-service-v2.drawio.png), [session-service](doc/session-service-py.drawio.png),
-  [api-gateway](doc/api-gateway-v3.drawio.png), [delivery-service](doc/delivery-service-v3.drawio.png), [kubernetes](doc/kubernets.drawio.png)
+  [api-gateway](doc/api-gateway-v3.drawio.png), [delivery-service](doc/delivery-service-v3.drawio.png), [kubernetes](doc/kubernets_SPE.drawio.png)
 - SPE report: [latest PDF](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/latest/download/report.pdf), sources in [report/](report/report.tex)
 - SAP reports: [assignment 1](doc/report-sap-1.pdf), [assignment 2](doc/report-sap-2.pdf), [assignment 3](doc/report-sap-3.pdf)
 
