@@ -17,11 +17,11 @@ A requirement is done when, besides its own criteria below:
 
 1. The change reached `main` through a pull request whose required checks are green: `commitlint`, `build` on
    Linux, Windows and macOS, `python` on Python 3.13 and 3.14 on the same three systems, `integration`, `e2e`,
-   `deploy-smoke` (the stack deployed on Kubernetes answers its health check);
+   `deploy-smoke` (the stack deployed on Kubernetes answers its health check), `report` (the report compiles);
 2. Checkstyle, PMD, ruff, mypy and import-linter report no violations;
 3. The project coverage on Codecov stays at 80% or more;
 4. The OpenAPI/AsyncAPI specs describe any change to the public contract;
-5. Semantic-release published the version that contains it: jars, specs and `kubernetes.yaml` on GitHub Releases,
+5. Semantic-release published the version that contains it: jars, specs, `kubernetes.yaml` and the report on GitHub Releases,
    images on GHCR.
 
 ## Functional requirements
@@ -70,5 +70,5 @@ taken as a requirement: there is no load test on the number of drones, so it is 
 | PR-2 | Commits follow Conventional Commits | Every commit of a pull request passes commitlint | `commitlint` job, husky hook on the developer machine |
 | PR-3 | The build is portable | The Java build and tests pass on Linux, Windows and macOS; the session-service on Python 3.13 and 3.14 | `build` and `python` matrices |
 | PR-4 | The system is deployable with one command | The stack runs on Docker Compose from the sources or from published images, and on Kubernetes | `e2e` job (Compose), `deploy-smoke` job (minikube) |
-| PR-5 | Releases are automatic and versioned | The version is computed from the commits (SemVer); each release attaches jars, API specs and `kubernetes.yaml` and publishes the images on GHCR | `release` and `images` jobs |
+| PR-5 | Releases are automatic and versioned | The version is computed from the commits (SemVer); each release attaches jars, API specs, `kubernetes.yaml` and the report and publishes the images on GHCR | `release` and `images` jobs |
 | PR-6 | Dependencies stay up to date and reproducible | Versions are locked (Gradle lockfiles, `poetry.lock`, `package-lock.json`) and updated by Renovate pull requests that pass the same checks | Renovate, `build` job |
