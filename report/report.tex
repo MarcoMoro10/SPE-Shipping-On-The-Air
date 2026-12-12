@@ -527,6 +527,76 @@ release, onto \texttt{eclipse-temurin:25-jre}. Dependencies are downloaded once 
 exactly the artifact that was tested.
 
 \chapter{Quality assurance}\label{ch:quality}
+The tests of SAP were kept and adapted to run in CI.
+SPE added coverage measurement, static analysis and automatic dependency updates. Everything except the system tests runs in \texttt{./gradlew build}, so a pull request that breaks a test or a rule cannot be merged.
+
+\section{Tests}
+
+The tests are split by level into separate Gradle tasks.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{6.2cm}r@{}}
+    \toprule
+    Level & Task & Tools \\
+    \midrule
+    Unit and component & \texttt{test}            & JUnit~6, Cucumber~8, ArchUnit; pytest        \\
+    Integration        & \texttt{integrationTest} & Kafka~8.4 in KRaft mode on Testcontainers       \\
+    System             & \texttt{e2eTest}         & Cucumber and JUnit on the Docker Compose stack \\
+    \bottomrule
+  \end{tabular}
+  \caption{Test levels}
+  \label{tab:test-levels}
+\end{table}
+
+The system tests validate both user workflows and non-functional requirements, such as availability, throughput, and the operation of the gateway's circuit breaker.
+
+To support execution in CI environments and parallel test runs, the tests were made machine-independent. Servers bind to port~0 and expose the assigned port, Kafka runs within a Testcontainers container started once per JVM, and the Docker Compose configurations avoid fixed container names. In addition, unit tests are executed across multiple JVMs in parallel.
+
+\section{Coverage}
+
+JaCoCo is used to measure Java code coverage across unit and integration tests, with the results aggregated into a single report, whereas \texttt{pytest-cov} provides coverage metrics for the Python service. Both reports are uploaded to Codecov, which flags a pull request if the overall project coverage drops below 80\%..
+\newpage
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lrr@{}}
+    \toprule
+    Module & Lines & Branches \\
+    \midrule
+    \texttt{account-service}    & 85.1\% & 74.4\% \\
+    \texttt{api-gateway}        & 87.0\% & 74.8\% \\
+    \texttt{delivery-service}   & 89.5\% & 75.7\% \\
+    \textbf{Java total}         & \textbf{88.3\%} & \textbf{75.2\%} \\
+    \texttt{session-service-py} & 99.3\% & 85.7\% \\
+    \bottomrule
+  \end{tabular}
+  \caption{Coverage by module}
+  \label{tab:coverage}
+\end{table}
+
+When first measured, the Java coverage was 74.7\%, and the uncovered lines were almost all in the adapters:
+Kafka controllers, gateway proxies and the WebSocket relay. Tests on those adapters raised it to 88\%. Codecov
+reports 83.9\% for the whole repository, because it counts lines with partially covered branches as not covered.
+\texttt{commons} has no executable lines, only interfaces.
+
+\section{Static analysis}
+
+\begin{itemize}
+  \item \textbf{Java}: Checkstyle checks the style (naming, imports, line length), PMD the bug-prone code,
+        concurrency, performance and security rules. Rules that only produced noise are excluded in the PMD
+        ruleset, each with a one-line reason;
+  \item \textbf{Python}: ruff for lint and formatting, mypy in strict mode;
+  \item \textbf{Architecture}: ArchUnit and import-linter check the hexagonal layers.
+\end{itemize}
+All of them run in \texttt{check}, and a single violation fails the build.
+
+\section{Dependency updates}
+
+Renovate automatically opens pull requests for new versions of Gradle, Poetry, and npm dependencies, as well as for Docker images, Kubernetes manifests, and GitHub Actions workflows. A custom rule also keeps the Kafka image used in the Testcontainers-based tests aligned with the versions defined in Docker Compose and Kubernetes configurations. Minor and patch updates are merged automatically once all checks have passed, whereas major updates require manual review.
+
+Up to version~1.1.7, Renovate opened 20 pull requests, 10 of which were merged. The remaining pull requests were closed either because the corresponding updates had already been applied manually alongside the required code changes or because the updates were intentionally ignored. For example, Python~3.15 falls outside the range of supported and tested versions.
 
 \chapter{Continuous integration and delivery}\label{ch:cicd}
 
