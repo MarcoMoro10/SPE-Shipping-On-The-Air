@@ -190,6 +190,20 @@ jobs:
           kubectl -n shipping-on-the-air get events --sort-by=.lastTimestamp
           kubectl -n shipping-on-the-air logs -l 'app in (account-service,session-service,delivery-service,api-gateway)' --all-containers --prefix --tail=100
 
+  report:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: xu-cheng/latex-action@v4
+        with:
+          working_directory: report
+          root_file: report.tex
+      - uses: actions/upload-artifact@v7
+        with:
+          name: report
+          path: report/report.pdf
+          if-no-files-found: error
+
   release:
     needs: [build, python, integration, e2e, deploy-smoke]
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
