@@ -41,3 +41,13 @@ __pycache__/
 .pytest_cache/
 .ruff_cache/
 .coverage
+
+### LaTeX ###
+report/report.pdf
+report/*.aux
+report/*.fdb_latexmk
+report/*.fls
+report/*.log
+report/*.out
+report/*.synctex.gz
+report/*.toc
