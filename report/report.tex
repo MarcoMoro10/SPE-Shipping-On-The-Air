@@ -6,6 +6,7 @@
 \usepackage{booktabs}
 \usepackage{pdfpages}
 \usepackage[hidelinks]{hyperref}
+\setlength{\emergencystretch}{3em}
 
 \graphicspath{{img/}}
 
@@ -20,33 +21,101 @@
 
 \part{Software Process Engineering}
 
-\chapter{From SAP to SPE}
+\chapter{From SAP to SPE}\label{ch:sap-to-spe}
+\emph{Shipping on the Air} is a drone delivery system. Users must first register to access the application and then log in. Once authenticated, they can request either immediate or scheduled deliveries and track their shipments in real time. Admin observes the fleet and the automatic scheduling. The system was
+designed and built for the three assignments of the Software Platform and Architecture (SAP) course, whose reports
+are included in Part~\ref{part:sap}. This report describes the work done for Software Process Engineering (SPE):
+the domain and the architecture were kept, and the project gained a process in which build, tests, quality checks,
+releases and deployment run automatically. The repository is public on
+GitHub.\footnote{\url{https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air}}
 
-\chapter{Requirements}
+\section{Starting point}
 
-\chapter{Domain-driven design and architecture}
+The repository was created from the SAP Assignment~3 repository and keeps its history: 41 commits, from the
+import of Assignment~2 on 3~July~2026 to the delivery on 23~July~2026. The last of them is tagged
+\texttt{v1.0.0} and is the baseline of every later version.
 
-\chapter{Two platforms}
+At that point the system was made of four Java~25 microservices based on Vert.x~4.5 (\texttt{account-service},
+\texttt{session-service}, \texttt{delivery-service} and \texttt{api-gateway}) and a \texttt{system-end-to-end}
+test module. The services follow domain-driven design and the hexagonal architecture, communicate over REST and
+Apache Kafka, and run on Docker Compose or Kubernetes. Tests already existed at every level: unit, component
+(Cucumber), architecture (ArchUnit), integration and end-to-end.
 
-\chapter{Version control and development process}
+What was missing was the process around the code:
+\begin{itemize}
+  \item Every service was a separate Maven project with its own dependency versions, and the DDD and hexagonal
+        building blocks were copied in all four;
+  \item The Docker images ran Maven during the build, with the tests skipped, and every artifact had version
+        \texttt{1.0-SNAPSHOT};
+  \item The integration tests looked for a Kafka broker on a fixed port and were skipped when there was none, so they could never fail; 
+  \item There was no continuous integration, static analysis or coverage measure, no release and no published image: the Kubernetes manifests expected images built on the local machine;
+  \item Commit messages were free text.
+\end{itemize}
 
-\chapter{Versioning and releases}
+\section{What was done}
 
-\chapter{Build automation}
+Domain and architecture are not rewritten, only moved or adapted when the process requires it. The domain logic is the one of the SAP assignments; what changed is how the code is built, tested,
+versioned, released and deployed. The work was split into phases, each developed on its own branch and merged
+into \texttt{main} through a pull request.
 
-\chapter{Quality assurance}
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{7.4cm}l@{}}
+    \toprule
+    Phase & PR & Content & Releases \\
+    \midrule
+    Conventions        & \#1           & Commitlint, local commit hook, semantic-release configuration & -- \\
+    Gradle build       & \#2           & Maven replaced by a Gradle multi-project build, locked dependencies,
+                                         version computed from git tags & -- \\
+    Shared module      & \#3           & \texttt{commons} module with the DDD and hexagonal building blocks & -- \\
+    Test isolation     & \#4           & Separate unit, integration and system test tasks, Kafka on
+                                         Testcontainers, random ports & -- \\
+    Quality            & \#5           & JaCoCo, Checkstyle, PMD, Renovate & -- \\
+    Pipeline           & \#6           & GitHub Actions workflow on three operating systems, Codecov,
+                                         \texttt{main} protected by required checks & -- \\
+    Release and deploy & \#10, \#15, \#20 & Semantic-release, images on GHCR, smoke test on minikube & 1.0.1--1.0.3 \\
+    Dependency updates & \#24          & JUnit~6, Cucumber~8, Vert.x~5, Kafka~8 without ZooKeeper & 1.0.4 \\
+    Second platform    & \#28          & \texttt{session-service} rewritten in Python & 1.1.0 \\
+    Coverage           & \#31          & Tests on the adapters, 80\% threshold on Codecov & -- \\
+    Documentation      & \#32, \#35    & Requirements with definition of done, README & 1.1.1--1.1.2 \\
+    Report             & \#36, \#37    & This report, compiled by the pipeline & 1.1.4--1.1.5 \\
+    \bottomrule
+  \end{tabular}
+  \caption{Phases of the SPE work}
+  \label{tab:phases}
+\end{table}
 
-\chapter{Continuous integration and delivery}
+The pull requests opened by Renovate are not listed (example: release 1.1.3 is one of them).
 
-\chapter{Deployment}
+\section{Structure of the report}
+The report is divided into two main sections. The first section covers the SPE-related material, with particular emphasis on CI/CD pipelines, versioning, build automation, version control, quality assurance, and deployment practices.
 
-\chapter{License}
+The second section contains the three SAP reports as originally developed, focusing on the system architecture, domain model and automated tests.
 
-\chapter{Limitations and conclusions}
+\chapter{Requirements}\label{ch:requirements}
 
-\part{SAP reports}
+\chapter{Domain-driven design and architecture}\label{ch:architecture}
 
-% the reports of the three SAP assignments as they were delivered, in doc/
+\chapter{Two platforms}\label{ch:platforms}
+
+\chapter{Version control and development process}\label{ch:vcs}
+
+\chapter{Versioning and releases}\label{ch:versioning}
+
+\chapter{Build automation}\label{ch:build}
+
+\chapter{Quality assurance}\label{ch:quality}
+
+\chapter{Continuous integration and delivery}\label{ch:cicd}
+
+\chapter{Deployment}\label{ch:deployment}
+
+\chapter{License}\label{ch:license}
+
+\chapter{Limitations and conclusions}\label{ch:conclusions}
+
+\part{SAP reports}\label{part:sap}
 \includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 1, sap1}]{../doc/report-sap-1.pdf}
 \includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 2, sap2}]{../doc/report-sap-2.pdf}
 \includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 3, sap3}]{../doc/report-sap-3.pdf}
