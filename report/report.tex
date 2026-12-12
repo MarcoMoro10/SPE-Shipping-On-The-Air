@@ -94,6 +94,97 @@ The report is divided into two main sections. The first section covers the SPE-r
 The second section contains the three SAP reports as originally developed, focusing on the system architecture, domain model and automated tests.
 
 \chapter{Requirements}\label{ch:requirements}
+The SAP assignments described the system through user stories, quality attribute scenarios and service level
+objectives, kept as separate documents in the \texttt{doc/} folder. For SPE they were gathered in a single
+document, \path{doc/requirements.md}, where each requirement has an identifier, its acceptance criteria and the
+automated tests that verify them. In this way every requirement has a definition of done that the pipeline can
+check.
+
+\section{Categories}
+
+The requirements are divided into three categories:
+\begin{itemize}
+  \item \textbf{Functional}: derived from the user stories of the two personas, Sender and Admin. Their responsabilities are described in the table below. Admin is already preloaded when the system starts;
+  \item \textbf{Non-functional}: derived from the quality attribute scenarios, the service level objectives and the quality stories;
+  \item \textbf{Process}: they describe how a change reaches a release.
+\end{itemize}
+
+\section{Definition of done}
+
+A requirement is done when its own acceptance criteria hold, the tests that verify them pass, and the change that
+implements it satisfies the definition of done shared by every requirement:
+\begin{enumerate}
+  \item It reached \texttt{main} through a pull request whose required checks are green;
+  \item Checkstyle, PMD, ruff, mypy and import-linter report no violations;
+  \item The project coverage on Codecov stays at 80\% or more;
+  \item The OpenAPI and AsyncAPI specifications describe any change to the public contract;
+  \item It is part of a release published by semantic-release, with its artifacts and images.
+\end{enumerate}
+\newpage
+\section{Traceability}
+
+Tables~\ref{tab:fr} and~\ref{tab:nfr} list the requirements in the system:
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{11cm}l@{}}
+    \toprule
+    ID & Requirement \\
+    \midrule
+    FR-1  & A new user registers and becomes a Sender \\
+    FR-2  & A Sender logs in \\
+    FR-3  & The pre-loaded Admin logs in \\
+    FR-4  & A Sender creates a delivery from a pickup to a destination \\
+    FR-5  & The package weight selects a drone able to carry it \\
+    FR-6  & The delivery is immediate or scheduled \\
+    FR-7  & The delivery has a maximum time (deadline) \\
+    FR-8  & The request is accepted or rejected immediately \\
+    FR-9  & The Sender tracks the delivery in real time \\
+    FR-10 & The Sender sees the estimated time remaining \\
+    FR-11 & The Sender cancels a delivery before it is in flight \\
+    FR-12 & The Admin monitors position and status of every drone \\
+    FR-13 & The Admin views the deliveries scheduled for each drone \\
+    FR-14 & Scheduling is automatic \\
+    \bottomrule
+  \end{tabular}
+  \caption{Functional requirements}
+  \label{tab:fr}
+\end{table}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{8.5cm}l@{}}
+    \toprule
+    ID & Quality & Requirement \\
+    \midrule
+    NFR-1 & Availability     & More than 99\% of the requests succeed (SLO-1) \\
+    NFR-2 & Performance      & More than 40 requests per second (SLO-2) \\
+    NFR-3 & Resilience       & Failures of the \texttt{account-service} do not propagate (circuit breaker) \\
+    NFR-4 & Security         & Passwords are hashed, the \texttt{delivery-service} verifies the session itself,
+                            a Sender acts only on their own deliveries \\
+    NFR-5 & Modularity       & Domain and application do not depend on the infrastructure \\
+    NFR-6 & Interoperability & HTTP/JSON and WebSocket API, versioned and described by OpenAPI and AsyncAPI \\
+    NFR-7 & Latency          & Drone positions are pushed at every simulation step \\
+    NFR-8 & Durability       & Deliveries are event-sourced and recovered after a restart \\
+    NFR-9 & Observability    & Health endpoints and Prometheus metrics \\
+    \bottomrule
+  \end{tabular}
+  \caption{Non-functional requirements}
+  \label{tab:nfr}
+\end{table}
+
+The process requirements are verified by the pipeline and by the repository settings:
+\begin{itemize}
+  \item \textbf{PR-1}: every change reaches \texttt{main} through a pull request with linear history and green
+        required checks;
+  \item \textbf{PR-2}: commits follow Conventional Commits;
+  \item \textbf{PR-3}: the build is portable, Java on Linux, Windows and macOS, Python 3.13 and 3.14;
+  \item \textbf{PR-4}: the system is deployable with one command on Docker Compose and Kubernetes;
+  \item \textbf{PR-5}: releases are automatic and versioned from the commits;
+  \item \textbf{PR-6}: dependencies are locked and kept up to date by Renovate.
+\end{itemize}
 
 \chapter{Domain-driven design and architecture}\label{ch:architecture}
 
