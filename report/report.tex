@@ -720,6 +720,36 @@ System tests are not executed again on Kubernetes, as they are already performed
 
 \chapter{License}\label{ch:license}
 
+The project is released under the Apache License~2.0. The text is in the \texttt{LICENSE} file at the root, and
+the license is also declared in \texttt{package.json} and \texttt{pyproject.toml}, so GitHub and the package
+tools recognise it.
+
+\section{Why Apache-2.0}
+
+\begin{itemize}
+  \item \textbf{Permissive}: anyone can use, modify and redistribute the code, also in closed products;
+  \item \textbf{Patent grant}: contributors grant a license on their patents, revoked for whoever sues over
+        them; MIT has no such clause;
+  \item \textbf{Contributions}: what is submitted through a pull request falls under the same license, with no
+        separate agreement;
+  \item \textbf{Same as the ecosystem}: Vert.x (also offered under Apache-2.0), Netty, Jackson, the Kafka and
+        Prometheus clients, Gradle and Shadow use it.
+\end{itemize}
+
+\section{Dependencies}
+
+The project's license must permit the redistribution of all bundled components, namely the libraries included in the fat JARs and installed in the Python container image. All runtime dependencies are distributed under permissive licenses:
+
+\begin{itemize}
+  \item \textbf{Java}: Apache-2.0 for most dependencies, with the exception of \texttt{slf4j} (MIT) and \texttt{zstd-jni} (BSD-2-Clause), both transitively included through the Kafka client;
+
+  \item \textbf{Python}: MIT for FastAPI and pydantic, and BSD-3-Clause for uvicorn and httpx.
+\end{itemize}
+
+Test-only dependencies, including JUnit (EPL-2.0), Cucumber, Testcontainers, and pytest (MIT), are not redistributed as part of the released artifacts.
+
+The license review was performed manually, as no automated license-scanning tool is currently integrated into the CI/CD pipeline. Furthermore, the generated fat JARs do not include an aggregated \texttt{NOTICE} file listing all bundled third-party libraries, which would typically be expected in a public software distribution.
+
 \chapter{Limitations and conclusions}\label{ch:conclusions}
 
 \part{SAP reports}\label{part:sap}
