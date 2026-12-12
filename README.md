@@ -43,7 +43,8 @@ buildSrc/              Gradle convention plugins (toolchain, locking, Checkstyle
 gradle/                version catalog and wrapper
 config/                Checkstyle and PMD rules
 kubernetes/            Kubernetes manifests
-doc/                   requirements, domain and quality documents, diagrams
+doc/                   requirements, domain and quality documents, diagrams, SAP reports
+report/                LaTeX   SPE report, built by the pipeline
 .github/workflows/     CI/CD pipeline
 ```
 
@@ -145,7 +146,8 @@ One workflow, [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), on p
 | `e2e`          | system tests on the Compose stack                                                             |
 | `coverage`     | aggregated coverage uploaded to Codecov                                                       |
 | `deploy-smoke` | deploys the stack on minikube and checks its health                                           |
-| `release`      | on `main`: semantic-release creates the GitHub release with jars, API specs and `kubernetes.yaml` |
+| `report`       | compiles the LaTeX report into a PDF                                                          |
+| `release`      | on `main`: semantic-release creates the GitHub release with jars, API specs, `kubernetes.yaml` and the report |
 | `images`       | after a release: pushes the four images to GHCR with the version and `latest` tags            |
 
 Pull requests from forks run the same checks without access to secrets; only pushes to `main` release.
@@ -162,6 +164,7 @@ Pull requests from forks run the same checks without access to secrets; only pus
   [service level objectives](doc/service_level_objectives.md)
 - Diagrams: [account-service](doc/account-service-v2.drawio.png), [api-gateway](doc/api-gateway-v3.drawio.png),
   [delivery-service](doc/delivery-service-v3.drawio.png), [kubernetes](doc/kubernets.drawio.png)
+- SPE report: [latest PDF](https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/latest/download/report.pdf), sources in [report/](report/report.tex)
 - SAP reports: [assignment 1](doc/report-sap-1.pdf), [assignment 2](doc/report-sap-2.pdf), [assignment 3](doc/report-sap-3.pdf)
 
 ## License
