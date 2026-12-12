@@ -599,6 +599,65 @@ Renovate automatically opens pull requests for new versions of Gradle, Poetry, a
 Up to version~1.1.7, Renovate opened 20 pull requests, 10 of which were merged. The remaining pull requests were closed either because the corresponding updates had already been applied manually alongside the required code changes or because the updates were intentionally ignored. For example, Python~3.15 falls outside the range of supported and tested versions.
 
 \chapter{Continuous integration and delivery}\label{ch:cicd}
+The entire pipeline is implemented as a single GitHub Actions workflow, \path{.github/workflows/ci-cd.yml}, which is triggered on every pull request and every push to \texttt{main}. For pull requests, it executes all checks required by the repository ruleset. For pushes to \texttt{main}, it reruns the same checks and, if they succeed, automatically performs a release.
+
+As a result, every merge containing a \texttt{feat}, \texttt{fix}, or \texttt{docs} commit automatically generates a new release without requiring any manual intervention. This process exemplifies continuous delivery.
+
+\section{Jobs}
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{8cm}@{}}
+    \toprule
+    Job & Runs on & What it does \\
+    \midrule
+    \texttt{commitlint}   & pull requests      & Checks the messages of the commits \\
+    \texttt{build}        & 3 OS               & Java build, unit tests and static analysis \\
+    \texttt{python}       & 3 OS $\times$ 2    & Python checks on 3.13 and 3.14; fails if the generated models
+                                                 differ from the specification \\
+    \texttt{integration}  & Linux              & Integration tests with Kafka on Testcontainers \\
+    \texttt{e2e}          & Linux              & Starts the Compose stack, waits for its health, runs the system
+                                                 tests \\
+    \texttt{coverage}     & Linux              & Aggregated Java coverage, uploaded to Codecov \\
+    \texttt{deploy-smoke} & Linux              & Deploys the manifests on minikube and checks the gateway health \\
+    \texttt{report}       & Linux              & Compiles this report \\
+    \texttt{release}      & push on \texttt{main} & semantic-release, after all the jobs above \\
+    \texttt{images}       & new release        & Builds the four images and pushes them to GHCR \\
+    \bottomrule
+  \end{tabular}
+  \caption{Jobs of the pipeline}
+  \label{tab:jobs}
+\end{table}
+
+The main choices are:
+\begin{itemize}
+  \item \textbf{Operating systems}: since development was primarily carried out on Windows, the build is executed on Linux, Windows, and macOS. The build matrix is configured not to fail fast, ensuring that a failure in one configuration does not prevent the execution and reporting of the others;
+
+  \item \textbf{Docker on Linux only}: Testcontainers requires Linux containers, which are not available on the Windows and macOS runners. Consequently, integration tests are excluded from the matrix build and executed in a dedicated job;
+
+  \item \textbf{Diagnostics}: when a job fails, test reports are uploaded for inspection. In addition, the \texttt{e2e} job always uploads Docker Compose logs, while \texttt{deploy-smoke} outputs Kubernetes pods, events, and container logs from the cluster;
+
+  \item \textbf{Concurrency}: when a new commit is pushed to a pull request, any previous workflow run is automatically cancelled. In contrast, runs on \texttt{main} are never cancelled, and release executions are serialized;
+
+  \item \textbf{Permissions}: the default workflow token is configured with read-only permissions. Only the \texttt{release} and \texttt{images} jobs are granted write permissions, and they execute exclusively on pushes to \texttt{main}; therefore, pull requests cannot publish artifacts. The only external secret used is the Codecov token, while releases and GHCR rely on the default \texttt{GITHUB\_TOKEN};
+
+  \item \textbf{Caches}: Gradle, npm, and Poetry caches are used to reduce execution time and speed up workflow runs.
+\end{itemize}
+
+\section{Delivery}
+
+The \texttt{release} job depends on the successful completion of all verification jobs before invoking \texttt{semantic-release}. Whenever a new version is released, the JAR artifacts are rebuilt with the computed version number, a Git tag and a GitHub release are created, and the artifacts are passed to the \texttt{images} job. This job builds the four container images in parallel from the same JAR files attached to the release. The build process is configured so that a failure affecting one image does not interrupt the generation of the others.
+
+\section{Problems caught by the pipeline}
+
+\begin{itemize}
+  \item \textbf{Time zone}: the system tests passed locally and failed in CI. The services run with
+        \texttt{TZ=Europe/Rome} and the runner in UTC, so the tests scheduled deliveries in the past. They now
+        compute times in the time zone of the services;
+  \item \textbf{Startup order}: the services sometimes started before Kafka was ready. Compose health checks with
+        \texttt{depends\_on} fixed it in 1.0.2, and Kafka~8 in KRaft mode later removed ZooKeeper altogether;
+\end{itemize}
 
 \chapter{Deployment}\label{ch:deployment}
 
