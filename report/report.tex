@@ -8,7 +8,7 @@
 \usepackage[hidelinks]{hyperref}
 \setlength{\emergencystretch}{3em}
 
-\graphicspath{{img/}}
+\graphicspath{{../doc/}}
 
 \title{Shipping on the Air\\[1ex]\large Software Process Engineering report}
 \author{Marco Morelli}
@@ -187,6 +187,83 @@ The process requirements are verified by the pipeline and by the repository sett
 \end{itemize}
 
 \chapter{Domain-driven design and architecture}\label{ch:architecture}
+The domain model and the architecture were designed during SAP and are described in the reports in
+Part~\ref{part:sap}: the domain analysis in Assignment~1 (page~\pageref{sap1}), the microservice patterns in
+Assignment~2 (page~\pageref{sap2}), Kafka, Kubernetes and the agent-based drone in Assignment~3
+(page~\pageref{sap3}). SPE did not redesign them: this chapter summarises the result and what was adapted.
+
+\section{Domain}
+
+The domain is split into four bounded contexts (Table~\ref{tab:contexts}), whose terms are defined in the
+ubiquitous language, \path{doc/ubiquitous_language.md}.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Context & Aggregate & Service \\
+    \midrule
+    Users      & \texttt{Account}, with role Sender or Admin & \texttt{account-service} \\
+    Sessions   & \texttt{Session}                            & \texttt{session-service} \\
+    Deliveries & \texttt{Delivery}, event-sourced            & \texttt{delivery-service} \\
+    Fleet      & \texttt{Drone}, simulated as an agent       & \texttt{delivery-service} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Bounded contexts}
+  \label{tab:contexts}
+\end{table}
+
+Deliveries is the core domain, Sessions a generic subdomain. Fleet is a bounded context but not a separate
+service: assigning a drone to a delivery must be atomic, and two services would turn it into a distributed
+transaction. The two contexts collaborate in-process through the \texttt{FleetPort} port, so Fleet can become a
+service later by replacing its adapter.
+
+Deliveries depends on Users for the identity of the sender and on Sessions to resolve it: the
+\texttt{session-service} exposes session introspection as an open host service and the \texttt{delivery-service}
+conforms to it. 
+
+Factories are static methods on aggregates and value objects (\texttt{Delivery.createRequest},
+\texttt{Drone.create}, \texttt{RequestedDateTime.scheduledAt}) rather than separate classes: the creation logic
+is short and stays next to the invariants it protects.
+
+\section{Architecture}
+
+Every service follows the hexagonal architecture: a domain layer, an application layer with the ports and an
+infrastructure layer with the adapters. Figure~\ref{fig:core} shows the system on Docker Compose.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{core_system_SPE.drawio.png}
+  \caption{System architecture on Docker Compose}
+  \label{fig:core}
+\end{figure}
+
+The \texttt{api-gateway} is the only entry point for clients. It forwards the login to the
+\texttt{session-service} and the registration to the \texttt{account-service} over HTTP, the latter behind a
+circuit breaker. Delivery commands reach the \texttt{delivery-service} over Kafka with a request/reply pattern
+based on a correlation identifier, while the read-only Admin views stay on REST. Drone positions travel on a
+Kafka topic per delivery and reach the client through a WebSocket opened on the gateway. The
+\texttt{delivery-service} checks every session against the \texttt{session-service} itself, so it stays secure
+even when called directly.
+
+\section{What changed in SPE}
+
+The architecture is the same as at the end of SAP; four changes touched it:
+\begin{itemize}
+  \item \textbf{Shared building blocks}: the DDD and hexagonal interfaces (\texttt{AggregateRoot},
+        \texttt{Entity}, \texttt{ValueObject}, \texttt{InputPort}, \texttt{OutputPort} and the others) were
+        copied in all four services. They moved to a \texttt{commons} module;
+  \item \textbf{Architecture checked by the build}: the ArchUnit tests of the Java services (the domain depends
+        on neither application nor infrastructure, ports live in domain or application, adapters in
+        infrastructure) and the import-linter contract of the Python service run in every build, so a pull
+        request that breaks the layers fails;
+  \item \textbf{Infrastructure updates}: the move to Vert.x~5 changed only adapters, and Kafka~8 in KRaft mode
+        removed ZooKeeper by changing only the Compose and Kubernetes configuration. Domain and application code
+        were not touched, which is the isolation the hexagonal architecture is meant to give;
+  \item \textbf{Second platform}: the \texttt{session-service} was rewritten in Python with the same layers and
+        the same contract.
+\end{itemize}
 
 \chapter{Two platforms}\label{ch:platforms}
 
