@@ -143,7 +143,7 @@ One workflow, [`.github/workflows/ci-cd.yml`](.github/workflows/ci-cd.yml), on p
 | `python`       | session-service on Python 3.13 and 3.14 on the same three systems; generated models up to date |
 | `integration`  | Kafka integration tests on Testcontainers                                                     |
 | `e2e`          | system tests on the Compose stack                                                             |
-| `coverage`     | aggregated coverage uploaded to Codecov (target 80%)                                          |
+| `coverage`     | aggregated coverage uploaded to Codecov                                                       |
 | `deploy-smoke` | deploys the stack on minikube and checks its health                                           |
 | `release`      | on `main`: semantic-release creates the GitHub release with jars, API specs and `kubernetes.yaml` |
 | `images`       | after a release: pushes the four images to GHCR with the version and `latest` tags            |
