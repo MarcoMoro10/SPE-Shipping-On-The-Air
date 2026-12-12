@@ -394,6 +394,63 @@ With a single developer no approval is required: the checks act as the reviewer.
 Pull requests are merged with rebase and merge, so every commit reaches \texttt{main} as it was written. Using squash merges would collapse each pull request into a single commit with a single semantic type. Consequently, a \texttt{fix} commit contained within a \texttt{build} pull request would no longer generate a patch release. Up to version \texttt{v1.1.6}, 17 pull requests had been merged using this strategy, in addition to 10 pull requests created by Renovate, whose minor and patch dependency updates are automatically merged once all validation checks have passed.
 
 \chapter{Versioning and releases}\label{ch:versioning}
+Versions follow Semantic Versioning and are never written by hand: they come from git tags, which
+semantic-release creates from the commit history. The baseline is \texttt{v1.0.0}, the SAP delivery, tagged
+manually.
+
+\section{Version of the build}
+
+The Gradle build computes its version with the \texttt{git-sensitive-semantic-versioning} plugin. On a tagged
+commit the version is the tag; after it, the plugin builds a pre-release from the next patch, the distance from
+the tag and the commit hash, such as \texttt{1.1.7-dev01+0132bbc}, so a local build is never mistaken for a
+released one. During a release the version is forced with \texttt{-PforceVersion}, because the jars are built
+before the new tag exists.
+
+\section{Release rules}
+
+\texttt{semantic-release} runs on every push to \texttt{main} after all checks have passed. It analyzes the commits since the latest tag and applies the rules defined by the \texttt{semantic-release-\allowbreak preconfigured-\allowbreak conventional-\allowbreak commits} preset. (Table~\ref{tab:release-rules}).
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}llp{6.5cm}@{}}
+    \toprule
+    Commit type & Release & Example \\
+    \midrule
+    \texttt{!} or \texttt{BREAKING CHANGE} & major & None so far \\
+    \texttt{feat}                          & minor & 1.1.0, \texttt{session-service} in Python \\
+    \texttt{fix}                           & patch & 1.0.2 and 1.0.3, Compose and image fixes; 1.1.3, FastAPI
+                                                     update by Renovate \\
+    \texttt{docs}                          & patch & 1.1.1--1.1.6, requirements and this report \\
+    \texttt{build}, \texttt{ci}, \texttt{test}, \texttt{refactor}, \texttt{style}, \texttt{chore}
+                                           & none  & -- \\
+    \bottomrule
+  \end{tabular}
+  \caption{Release rules}
+  \label{tab:release-rules}
+\end{table}
+
+Renovate writes \texttt{fix(deps)} for the libraries of the services and \texttt{chore(deps)} for the rest (build
+tools, CI actions, Docker images), so only the first ones release. The major updates of 1.0.4 (Vert.x~5,
+JUnit~6, Kafka~8) were committed as \texttt{fix(deps)} and not as breaking changes: the REST and Kafka contracts,
+which are what clients see, did not change. For the same reason the APIs are still under \texttt{/api/v1}.
+
+\section{Content of a release}
+
+Each release on GitHub has notes generated from the commits, grouped by type, and these assets:
+\begin{itemize}
+  \item The fat jars of the three Java services;
+  \item The OpenAPI and AsyncAPI specifications;
+  \item \texttt{kubernetes.yaml}: the manifests with the images pinned to the release version instead of
+        \texttt{latest};
+  \item \texttt{report.pdf}, this report compiled by the pipeline.
+\end{itemize}
+The four Docker images are pushed to GHCR with the version and the \texttt{latest} tags; the Python service has
+no jar, its artifact is the image.
+
+No \texttt{CHANGELOG} file is committed: the plugin that writes it would have to push to the protected
+\texttt{main}, which needs a personal token allowed to bypass the ruleset. The GitHub release notes play the same
+role with the default token.
 
 \chapter{Build automation}\label{ch:build}
 
