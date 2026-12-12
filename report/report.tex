@@ -1,17 +1,21 @@
 \documentclass[11pt,a4paper]{report}
-
 \usepackage[english]{babel}
 \usepackage[margin=2.5cm]{geometry}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{pdfpages}
 \usepackage[hidelinks]{hyperref}
+\usepackage{titling}
+\newcommand{\subtitle}[1]{%
+  \posttitle{\par\end{center}\begin{center}\large#1\end{center}\vskip0.5em}%
+}
 \setlength{\emergencystretch}{3em}
 
 \graphicspath{{../doc/}}
 
-\title{Shipping on the Air\\[1ex]\large Software Process Engineering report}
-\author{Marco Morelli}
+\title{{\large Shipping on the Air}}
+\subtitle{Final Report for the Software Processing Engineering Course 2025/2026}
+\author{Marco Morelli  \\ \href{mailto:marco.morelli15@studio.unibo.it}{marco.morelli15@studio.unibo.it}}
 \date{\today}
 
 \begin{document}
@@ -22,7 +26,7 @@
 \part{Software Process Engineering}
 
 \chapter{From SAP to SPE}\label{ch:sap-to-spe}
-\emph{Shipping on the Air} is a drone delivery system. Users must first register to access the application and then log in. Once authenticated, they can request either immediate or scheduled deliveries and track their shipments in real time. Admin observes the fleet and the automatic scheduling. The system was
+\emph{Shipping on the Air} is a drone delivery system. Users register and log in; once authenticated, they can request immediate or scheduled deliveries and track them in real time, while the Admin monitors the fleet and the automatic scheduling. The system was
 designed and built for the three assignments of the Software Platform and Architecture (SAP) course, whose reports
 are included in Part~\ref{part:sap}. This report describes the work done for Software Process Engineering (SPE):
 the domain and the architecture were kept, and the project gained a process in which build, tests, quality checks,
@@ -53,10 +57,7 @@ What was missing was the process around the code:
 \end{itemize}
 
 \section{What was done}
-
-Domain and architecture are not rewritten, only moved or adapted when the process requires it. The domain logic is the one of the SAP assignments; what changed is how the code is built, tested,
-versioned, released and deployed. The work was split into phases, each developed on its own branch and merged
-into \texttt{main} through a pull request.
+Domain and architecture were not rewritten, only moved or adapted where the process required it: the domain logic is that of the SAP assignments, while what changed is how the code is built, tested, versioned, released and deployed. The work was split into phases, each developed on its own branch and merged into \texttt{main} through a pull request.
 
 \begin{table}[ht]
   \centering
@@ -79,19 +80,17 @@ into \texttt{main} through a pull request.
     Second platform    & \#28          & \texttt{session-service} rewritten in Python & 1.1.0 \\
     Coverage           & \#31          & Tests on the adapters, 80\% threshold on Codecov & -- \\
     Documentation      & \#32, \#35    & Requirements with definition of done, README & 1.1.1--1.1.2 \\
-    Report             & \#36, \#37    & This report, compiled by the pipeline & 1.1.4--1.1.5 \\
+    Report             & \#36--\#41    & This report, compiled by the pipeline & 1.1.4--1.1.9 \\
     \bottomrule
   \end{tabular}
   \caption{Phases of the SPE work}
   \label{tab:phases}
 \end{table}
 
-The pull requests opened by Renovate are not listed (example: release 1.1.3 is one of them).
+Pull requests opened by Renovate are not listed; release 1.1.3, for instance, comes from one of them.
 
 \section{Structure of the report}
-The report is divided into two main sections. The first section covers the SPE-related material, with particular emphasis on CI/CD pipelines, versioning, build automation, version control, quality assurance, and deployment practices.
-
-The second section contains the three SAP reports as originally developed, focusing on the system architecture, domain model and automated tests.
+The report is divided into two parts. Part~I describes the SPE work: requirements, architecture, the two platforms, version control, versioning and releases, build automation, quality assurance, CI/CD, deployment and license. Part~II contains the three SAP reports as originally submitted, which describe the domain model, the architecture and the automated tests in details.
 
 \chapter{Requirements}\label{ch:requirements}
 The SAP assignments described the system through user stories, quality attribute scenarios and service level
@@ -104,7 +103,7 @@ check.
 
 The requirements are divided into three categories:
 \begin{itemize}
-  \item \textbf{Functional}: derived from the user stories of the two personas, Sender and Admin. Their responsabilities are described in the table below. Admin is already preloaded when the system starts;
+    \item \textbf{Functional}: derived from the user stories of the two personas, Sender and Admin (Table~\ref{tab:fr}). The Admin account is preloaded when the system starts;
   \item \textbf{Non-functional}: derived from the quality attribute scenarios, the service level objectives and the quality stories;
   \item \textbf{Process}: they describe how a change reaches a release.
 \end{itemize}
@@ -123,7 +122,7 @@ implements it satisfies the definition of done shared by every requirement:
 \newpage
 \section{Traceability}
 
-Tables~\ref{tab:fr} and~\ref{tab:nfr} list the requirements in the system:
+Tables~\ref{tab:fr} and~\ref{tab:nfr} list the functional and non-functional requirements; \path{doc/requirements.md} maps each of them to its acceptance criteria and to the tests that verify it.
 
 \begin{table}[ht]
   \centering
@@ -251,9 +250,7 @@ even when called directly.
 
 The architecture is the same as at the end of SAP; four changes touched it:
 \begin{itemize}
-  \item \textbf{Shared building blocks}: the DDD and hexagonal interfaces (\texttt{AggregateRoot},
-        \texttt{Entity}, \texttt{ValueObject}, \texttt{InputPort}, \texttt{OutputPort} and the others) were
-        copied in all four services. They moved to a \texttt{commons} module;
+ \item \textbf{Shared building blocks}: the DDD and hexagonal interfaces (\texttt{AggregateRoot}, \texttt{Entity}, \texttt{ValueObject}, \texttt{InputPort}, \texttt{OutputPort} and the others), previously duplicated in all four services, were moved to a shared \texttt{commons} module;
   \item \textbf{Architecture checked by the build}: the ArchUnit tests of the Java services (the domain depends
         on neither application nor infrastructure, ports live in domain or application, adapters in
         infrastructure) and the import-linter contract of the Python service run in every build, so a pull
@@ -293,9 +290,7 @@ introspection and talks to the other services only over HTTP. Its contract is an
 \texttt{api-gateway} and the \texttt{delivery-service}, so it could be replaced without touching them: the Java
 end-to-end tests passed unchanged against the new implementation.
 
-As a consequence Python is about 3\% of the code, below the 25\% expected for the second platform. Reaching it
-would have meant rewriting the \texttt{delivery-service}, with its Kafka adapters, event sourcing and drone
-simulation, that is the domain.
+As a consequence, Python accounts for about 3\% of the code, below the 25\% expected for the second platform. Reaching that share would have required rewriting the \texttt{delivery-service}, with its Kafka adapters, event sourcing and drone simulation, and therefore the core domain itself.
 
 \section{The Python implementation}
 
@@ -320,8 +315,7 @@ The pydantic models of requests and responses are generated from the OpenAPI spe
 \texttt{datamodel-code-generator} and committed. The CI regenerates them and fails if they differ, so the code
 cannot drift from the contract.
 
-The Docker image keeps the name, port and environment variables of the Java one, so Docker Compose, Kubernetes
-and the release did not change. It is built in two stages from \texttt{python:3.14-slim}: Poetry installs the dependencies during the first stage of the build process. The final image includes only the virtual environment and the application source code, and is executed as a non-root user.
+The Docker image keeps the name, port and environment variables of the Java one, so Docker Compose, Kubernetes and the release process did not change. It is built in two stages from \texttt{python:3.14-slim}: the first installs the dependencies with Poetry, while the final image contains only the virtual environment and the application sources and runs as a non-root user.
 
 \section{One build for both platforms}
 
@@ -408,7 +402,7 @@ before the new tag exists.
 
 \section{Release rules}
 
-\texttt{semantic-release} runs on every push to \texttt{main} after all checks have passed. It analyzes the commits since the latest tag and applies the rules defined by the \texttt{semantic-release-\allowbreak preconfigured-\allowbreak conventional-\allowbreak commits} preset. (Table~\ref{tab:release-rules}).
+\texttt{semantic-release} runs on every push to \texttt{main} after all checks have passed. It analyzes the commits since the latest tag and applies the rules defined by the \texttt{semantic-release-\allowbreak preconfigured-\allowbreak conventional-\allowbreak commits} preset (Table~\ref{tab:release-rules}).
 
 \begin{table}[ht]
   \centering
@@ -430,8 +424,7 @@ before the new tag exists.
   \label{tab:release-rules}
 \end{table}
 
-Renovate writes \texttt{fix(deps)} for the libraries of the services and \texttt{chore(deps)} for the rest (build
-tools, CI actions, Docker images), so only the first ones release. The major updates of 1.0.4 (Vert.x~5,
+Renovate uses \texttt{fix(deps)} for the libraries of the services and \texttt{chore(deps)} for everything else (build tools, CI actions, Docker images), so only the former trigger a release. The major updates of 1.0.4 (Vert.x~5,
 JUnit~6, Kafka~8) were committed as \texttt{fix(deps)} and not as breaking changes: the REST and Kafka contracts,
 which are what clients see, did not change. For the same reason the APIs are still under \texttt{/api/v1}.
 
@@ -443,7 +436,7 @@ Each release on GitHub has notes generated from the commits, grouped by type, an
   \item The OpenAPI and AsyncAPI specifications;
   \item \texttt{kubernetes.yaml}: the manifests with the images pinned to the release version instead of
         \texttt{latest};
-  \item \texttt{report.pdf}, this report compiled by the pipeline.
+  \item \texttt{report.pdf}, report compiled by the pipeline.
 \end{itemize}
 The four Docker images are pushed to GHCR with the version and the \texttt{latest} tags; the Python service has
 no jar, its artifact is the image.
@@ -527,12 +520,11 @@ release, onto \texttt{eclipse-temurin:25-jre}. Dependencies are downloaded once 
 exactly the artifact that was tested.
 
 \chapter{Quality assurance}\label{ch:quality}
-The tests of SAP were kept and adapted to run in CI.
-SPE added coverage measurement, static analysis and automatic dependency updates. Everything except the system tests runs in \texttt{./gradlew build}, so a pull request that breaks a test or a rule cannot be merged.
+The SAP tests were kept and adapted to run in CI, and SPE added coverage measurement, static analysis and automated dependency updates. Everything except the system tests runs in \texttt{./gradlew build}, so a pull request that breaks a test or a rule cannot be merged.
 
 \section{Tests}
 
-The tests are split by level into separate Gradle tasks.
+The tests are split by level into separate Gradle tasks (Table~\ref{tab:test-levels}).
 
 \begin{table}[ht]
   \centering
@@ -556,7 +548,7 @@ To support execution in CI environments and parallel test runs, the tests were m
 
 \section{Coverage}
 
-JaCoCo is used to measure Java code coverage across unit and integration tests, with the results aggregated into a single report, whereas \texttt{pytest-cov} provides coverage metrics for the Python service. Both reports are uploaded to Codecov, which flags a pull request if the overall project coverage drops below 80\%..
+JaCoCo is used to measure Java code coverage across unit and integration tests, with the results aggregated into a single report, whereas \texttt{pytest-cov} provides coverage metrics for the Python service. Both reports are uploaded to Codecov, which flags a pull request if the overall project coverage drops below 80\%.
 \newpage
 \begin{table}[ht]
   \centering
@@ -601,7 +593,7 @@ Up to version~1.1.7, Renovate opened 20 pull requests, 10 of which were merged. 
 \chapter{Continuous integration and delivery}\label{ch:cicd}
 The entire pipeline is implemented as a single GitHub Actions workflow, \path{.github/workflows/ci-cd.yml}, which is triggered on every pull request and every push to \texttt{main}. For pull requests, it executes all checks required by the repository ruleset. For pushes to \texttt{main}, it reruns the same checks and, if they succeed, automatically performs a release.
 
-As a result, every merge containing a \texttt{feat}, \texttt{fix}, or \texttt{docs} commit automatically generates a new release without requiring any manual intervention. This process exemplifies continuous delivery.
+As a result, every merge that contains a \texttt{feat}, \texttt{fix} or \texttt{docs} commit becomes a release without manual intervention: the images are published on GHCR and the jars, the specifications and the pinned Kubernetes manifests on GitHub Releases. The pipeline therefore implements continuous delivery. Deploying a release to a running environment takes a single command, but it is not triggered by the pipeline, because the project has no permanent environment.
 
 \section{Jobs}
 
@@ -656,7 +648,7 @@ The \texttt{release} job depends on the successful completion of all verificatio
         \texttt{TZ=Europe/Rome} and the runner in UTC, so the tests scheduled deliveries in the past. They now
         compute times in the time zone of the services;
   \item \textbf{Startup order}: the services sometimes started before Kafka was ready. Compose health checks with
-        \texttt{depends\_on} fixed it in 1.0.2, and Kafka~8 in KRaft mode later removed ZooKeeper altogether;
+        \texttt{depends\_on} fixed it in 1.0.2, and Kafka~8 in KRaft mode later removed ZooKeeper altogether.
 \end{itemize}
 
 \chapter{Deployment}\label{ch:deployment}
@@ -687,7 +679,7 @@ The deployment stack consists of the four application services, a single Kafka n
 
 \section{Kubernetes}
 
-The manifests in \texttt{kubernetes/} create a namespace with a Deployment and a Service for each service, Kafka and Prometheus.
+The manifests in \texttt{kubernetes/} create a namespace with a Deployment and a Service for each service, Kafka and Prometheus (Figure~\ref{fig:k8s})
 
 \begin{figure}[ht]
   \centering
@@ -727,9 +719,8 @@ tools recognise it.
 \section{Why Apache-2.0}
 
 \begin{itemize}
-  \item \textbf{Permissive}: anyone can use, modify and redistribute the code, also in closed products;
-  \item \textbf{Patent grant}: contributors grant a license on their patents, revoked for whoever sues over
-        them; MIT has no such clause;
+    \item \textbf{Permissive}: anyone may use, modify and redistribute the code, including in proprietary products;
+    \item \textbf{Patent grant}: contributors grant a license to their patents, which terminates for anyone who initiates patent litigation over the work; the MIT license has no such clause;
   \item \textbf{Contributions}: what is submitted through a pull request falls under the same license, with no
         separate agreement;
   \item \textbf{Same as the ecosystem}: Vert.x (also offered under Apache-2.0), Netty, Jackson, the Kafka and
@@ -751,6 +742,44 @@ Test-only dependencies, including JUnit (EPL-2.0), Cucumber, Testcontainers, and
 The license review was performed manually, as no automated license-scanning tool is currently integrated into the CI/CD pipeline. Furthermore, the generated fat JARs do not include an aggregated \texttt{NOTICE} file listing all bundled third-party libraries, which would typically be expected in a public software distribution.
 
 \chapter{Limitations and conclusions}\label{ch:conclusions}
+\section{Limitations}
+
+\begin{itemize}
+  \item \textbf{Second platform}: Python accounts for about 3\% of the code, well below the expected 25\%,
+        because only the smallest service was rewritten;
+  \item \textbf{Review}: with a single developer, no pull request was reviewed by another person. The required
+        checks catch regressions, not design mistakes;
+  \item \textbf{Coverage threshold}: the Codecov status is not among the required checks, so a pull request that
+        lowers the coverage below 80\% is flagged but can still be merged;
+  \item \textbf{Infrastructure updates}: \texttt{chore(deps)} commits do not trigger a release, so a new version
+        of an infrastructure image reaches the published artifacts only with the next release;
+  \item \textbf{Operating systems}: the integration tests run only on Linux, because the Windows and macOS
+        runners have no Linux containers;
+    \item \textbf{Deployment}: there is no permanent environment, so releases are published automatically but deployed by hand, with a single command. The pipeline proves on minikube that every version can be deployed, and the system tests run only on Compose;
+  \item \textbf{History}: the 41 SAP commits do not follow Conventional Commits.
+\end{itemize}
+
+\section{Conclusions}
+
+The project entered SPE as working code that was built, tested and deployed by hand. It leaves it with a process
+in which every change follows the same path: a short-lived branch, conventional commits, a pull request verified
+on three operating systems and two Python versions and, after the merge, an automatic release with versioned
+jars, images, manifests and report.
+
+The architecture designed in SAP held up under this process. Vert.x~5 and Kafka~8 replaced their predecessors by
+changing only adapters and configuration, and a service was rewritten in another language without changing its
+consumers, as the unchanged end-to-end tests confirmed. The pipeline also proved its value in practice: it caught
+problems that never appeared on the development machine, such as the time zone of the tests and the startup
+order of the services, before they reached a release.
+
+\chapter*{Use of AI tools}
+\addcontentsline{toc}{chapter}{Use of AI tools}
+
+Claude Code, the AI coding assistant by Anthropic, was used throughout the SPE work: to analyse the repository,
+to propose  possible solutions, to write the build configurations and code. Use of the AI to translate the report from Italian to English.
+
+I take full responsibility for every change and commit inside the project, I reviewed all the works that AI had proposed and implemented for me.
+
 
 \part{SAP reports}\label{part:sap}
 \includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 1, sap1}]{../doc/report-sap-1.pdf}
