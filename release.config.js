@@ -12,6 +12,7 @@ module.exports = {
         'api-gateway/build/libs/api-gateway.jar',
         '*/doc/*.yaml',
         'build/kubernetes.yaml',
+        'report/report.pdf',
       ],
     }],
     ['@semantic-release/exec', {
