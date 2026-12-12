@@ -453,6 +453,78 @@ No \texttt{CHANGELOG} file is committed: the plugin that writes it would have to
 role with the default token.
 
 \chapter{Build automation}\label{ch:build}
+At the end of SAP, each service was implemented as an independent Maven project, resulting in five separate \texttt{pom.xml} files with duplicated dependency versions, a fixed \texttt{1.0-SNAPSHOT} version number, and Dockerfiles that executed Maven during the image build process. SPE replaced this structure with a single Gradle~9.9 multi-project build based on the Kotlin DSL. The Gradle
+wrapper is committed, so the only requirement is a JDK~25.
+
+Gradle was chosen over a Maven parent POM because shared configuration can be expressed as reusable convention plugins, dependency locking is provided out of the box, and \texttt{Exec} tasks allow the Python service to be integrated into the same build process.
+
+\section{Structure}
+
+Each project applies one plugin that carries its whole configuration (Table~\ref{tab:projects}).
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{8.5cm}@{}}
+    \toprule
+    Project & Plugins \\
+    \midrule
+    root                       & Version from git tags, aggregated JaCoCo report \\
+    \texttt{commons}           & \texttt{java-library}, \texttt{java-conventions} \\
+    the three Java services    & \texttt{java-service} \\
+    \texttt{session-service-py} & \texttt{base}, \texttt{Exec} tasks on Poetry \\
+    \texttt{system-end-to-end} & \texttt{java-conventions}, \texttt{e2eTest} task \\
+    \bottomrule
+  \end{tabular}
+  \caption{Gradle projects}
+  \label{tab:projects}
+\end{table}
+
+The two convention plugins live in \texttt{buildSrc}:
+\begin{itemize}
+  \item \texttt{java-conventions}: Java~25 toolchain, dependency locking, Checkstyle and PMD;
+  \item \texttt{java-service}: applies the \texttt{java-conventions} plugin and adds the \texttt{application}, JaCoCo, and Shadow plugins, together with the common test dependencies and test tasks. The generated fat JAR is named after the corresponding service and merges the \texttt{META-INF/services} files, enabling Vert.x to discover its components through Java's service-loading mechanism.
+\end{itemize}
+As a result the build file of a service is about ten lines: the plugin, the main class and the dependencies.
+
+\section{Dependencies}
+
+All versions are declared once in the version catalog, \path{gradle/libs.versions.toml}, with BOMs for JUnit
+and Cucumber. Every project has a lockfile, so the build resolves the same versions on every machine and
+every update shows up in the diff of a pull request; Python does the same with \texttt{poetry.lock}. Libraries
+and plugins are resolved through the Google mirror of Maven Central, and repositories declared in single
+projects are rejected.
+
+\section{Tasks}
+
+The main tasks are in Table~\ref{tab:tasks}; \texttt{./gradlew build} runs everything except the system tests.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lp{9cm}@{}}
+    \toprule
+    Task & What it does \\
+    \midrule
+    \texttt{test}                   & Unit and Cucumber component tests, in parallel JVMs, plus pytest \\
+    \texttt{integrationTest}        & Tests tagged \texttt{integration}, with Kafka on Testcontainers; part of \texttt{check} \\
+    \texttt{check}                  & Tests, Checkstyle, PMD and the Python checks \\
+    \texttt{shadowJar}              & Fat jars of the Java services \\
+    \texttt{testCodeCoverageReport} & JaCoCo report aggregated over unit and integration tests \\
+    \texttt{e2eTest}                & System tests on the Docker Compose stack, outside \texttt{build} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Main Gradle tasks}
+  \label{tab:tasks}
+\end{table}
+
+\section{Docker images}
+
+At first the Dockerfiles ran Gradle inside the image. In CI the four image builds downloaded all the dependencies
+at the same time and Maven Central answered \texttt{429 Too Many Requests}, so releases 1.0.1 and 1.0.2 lack
+some images. Since 1.0.3 the Java images only copy the fat jar built by Gradle, the same one attached to the
+release, onto \texttt{eclipse-temurin:25-jre}. Dependencies are downloaded once per build, and the image runs
+exactly the artifact that was tested.
 
 \chapter{Quality assurance}\label{ch:quality}
 
