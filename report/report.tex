@@ -350,6 +350,48 @@ checks run in their own job on Python 3.13 and 3.14, on Linux, Windows and macOS
 \end{table}
 
 \chapter{Version control and development process}\label{ch:vcs}
+The code is versioned with Git and hosted on GitHub. The repository was created from the SAP one and keeps its
+history: 41 commits up to the tag \texttt{v1.0.0}, which marks the SAP delivery and is the baseline of the
+versions. Those commits follow no convention and were not rewritten, since the commit checks apply only to new
+pull requests.
+
+Development happened on Windows while the CI runs on Linux: \texttt{.gitattributes} normalises line endings,
+forcing LF on \texttt{gradlew} and the shell scripts and CRLF on the batch files, so the Gradle wrapper runs on
+both.
+
+\section{Branching}
+
+The workflow is GitHub Flow: \texttt{main} is always releasable and every change is made on a short-lived branch,
+merged through a pull request. Each phase of Table~\ref{tab:phases} had its own branch, named after the type of
+change and the topic, such as \texttt{build/gradle-migration} or \texttt{feat/session-python}. 
+
+\section{Commits}
+
+Commits follow Conventional Commits, \texttt{type(scope): description}, where the scope names the module
+(\texttt{session}, \texttt{delivery}, \texttt{deps}, \ldots). The convention is checked twice:
+\begin{itemize}
+  \item Locally, a Husky \texttt{commit-msg} hook runs commitlint and rejects a non-conforming message;
+  \item In CI, the \texttt{commitlint} job checks every commit of the pull request, so the rule holds even
+        without the hook.
+\end{itemize}
+Renovate is configured to write conventional messages too, so its pull requests pass the same check. The
+convention matters because semantic-release reads the commit types to compute the next version.
+
+\section{Pull requests and merge}
+
+\texttt{main} is protected by a ruleset:
+\begin{itemize}
+  \item Changes arrive only through pull requests: direct pushes, force pushes and deletion are blocked;
+  \item The history must be linear, so merge commits are rejected;
+  \item 14 checks must pass: \texttt{commitlint}, \texttt{build} on Linux, Windows and macOS, \texttt{python} on
+        the six combinations of operating system and Python version, \texttt{integration}, \texttt{e2e},
+        \texttt{deploy-smoke} and \texttt{report};
+  \item The branch must be up to date with \texttt{main}: when \texttt{main} moves, the branch is rebased and the
+        checks run again on the result.
+\end{itemize}
+With a single developer no approval is required: the checks act as the reviewer.
+
+Pull requests are merged with rebase and merge, so every commit reaches \texttt{main} as it was written. Using squash merges would collapse each pull request into a single commit with a single semantic type. Consequently, a \texttt{fix} commit contained within a \texttt{build} pull request would no longer generate a patch release. Up to version \texttt{v1.1.6}, 17 pull requests had been merged using this strategy, in addition to 10 pull requests created by Renovate, whose minor and patch dependency updates are automatically merged once all validation checks have passed.
 
 \chapter{Versioning and releases}\label{ch:versioning}
 
