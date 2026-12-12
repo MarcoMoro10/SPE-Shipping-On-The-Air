@@ -266,6 +266,88 @@ The architecture is the same as at the end of SAP; four changes touched it:
 \end{itemize}
 
 \chapter{Two platforms}\label{ch:platforms}
+The Java services were kept and one service was rewritten in a second language: the \texttt{session-service},
+now in Python (Table~\ref{tab:platforms}).
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}ll@{}}
+    \toprule
+    Module & Platform \\
+    \midrule
+    \texttt{account-service}, \texttt{delivery-service}, \texttt{api-gateway} & Java~25, Vert.x~5 \\
+    \texttt{commons}            & Java~25 library \\
+    \texttt{session-service-py} & Python~3.14 (minimum 3.13), FastAPI \\
+    \texttt{system-end-to-end}  & Java~25, Cucumber \\
+    \bottomrule
+  \end{tabular}
+  \caption{Platform of each module}
+  \label{tab:platforms}
+\end{table}
+
+\section{Why the session-service}
+
+The \texttt{session-service} is the smallest service and a generic subdomain: it handles login and session
+introspection and talks to the other services only over HTTP. Its contract is an OpenAPI specification used by the
+\texttt{api-gateway} and the \texttt{delivery-service}, so it could be replaced without touching them: the Java
+end-to-end tests passed unchanged against the new implementation.
+
+As a consequence Python is about 3\% of the code, below the 25\% expected for the second platform. Reaching it
+would have meant rewriting the \texttt{delivery-service}, with its Kafka adapters, event sourcing and drone
+simulation, that is the domain.
+
+\section{The Python implementation}
+
+The service keeps the hexagonal layout of the Java services (Figure~\ref{fig:session}):
+\begin{itemize}
+  \item Domain: \texttt{Session}, \texttt{SessionId} and the \texttt{SessionCreated} event;
+  \item Application: the \texttt{SessionService} and the ports \texttt{SessionRepository} and
+        \texttt{AccountService}, written as \texttt{Protocol} classes;
+  \item Infrastructure: the FastAPI routes, an in-memory repository and an \texttt{httpx} proxy to the
+        \texttt{account-service}.
+\end{itemize}
+There is no inbound port: the routes call the \texttt{SessionService} directly, because an interface with a single implementation would add nothing.
+\newpage
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=0.9\textwidth]{session-service-py.drawio.png}
+  \caption{Layers of the Python \texttt{session-service}}
+  \label{fig:session}
+\end{figure}
+
+The pydantic models of requests and responses are generated from the OpenAPI specification with
+\texttt{datamodel-code-generator} and committed. The CI regenerates them and fails if they differ, so the code
+cannot drift from the contract.
+
+The Docker image keeps the name, port and environment variables of the Java one, so Docker Compose, Kubernetes
+and the release did not change. It is built in two stages from \texttt{python:3.14-slim}: Poetry installs the dependencies during the first stage of the build process. The final image includes only the virtual environment and the application source code, and is executed as a non-root user.
+
+\section{One build for both platforms}
+
+The Python service is a Gradle subproject: \texttt{Exec} tasks call Poetry to install the dependencies, generate
+the models and run the checks, all attached to \texttt{check}. A single \texttt{./gradlew build} builds and
+verifies both platforms, and every Java tool has a Python counterpart (Table~\ref{tab:tools}). In CI the Python
+checks run in their own job on Python 3.13 and 3.14, on Linux, Windows and macOS.
+
+\begin{table}[ht]
+  \centering
+  \small
+  \begin{tabular}{@{}lll@{}}
+    \toprule
+    Concern & Java & Python \\
+    \midrule
+    Dependencies    & Gradle catalog and lockfiles     & Poetry, \texttt{poetry.lock} \\
+    Tests           & JUnit, Cucumber                  & pytest \\
+    Coverage        & JaCoCo                           & pytest-cov \\
+    Static analysis & Checkstyle, PMD                  & ruff, mypy (strict) \\
+    Layers          & ArchUnit                         & import-linter \\
+    Base image      & \texttt{eclipse-temurin:25-jre}  & \texttt{python:3.14-slim} \\
+    \bottomrule
+  \end{tabular}
+  \caption{Tools of the two platforms}
+  \label{tab:tools}
+\end{table}
 
 \chapter{Version control and development process}\label{ch:vcs}
 
