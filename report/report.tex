@@ -660,6 +660,63 @@ The \texttt{release} job depends on the successful completion of all verificatio
 \end{itemize}
 
 \chapter{Deployment}\label{ch:deployment}
+The system can be deployed on both Docker Compose and Kubernetes using a common set of container images. By the end of SAP, both deployment configurations depended on images built locally on developers' machines and identified through local image names, as well as on unpinned infrastructure images such as \texttt{cp-zookeeper:latest}. SPE replaced this approach with a deployment process based entirely on published and versioned artifacts, ensuring consistency and reproducibility across environments.
+
+\section{Artifacts}
+
+The four images are published on GHCR, \path{ghcr.io/marcomoro10/spe-shipping-on-the-air/<service>}, with the
+release version and \texttt{latest} as tags. The infrastructure images (Kafka, Prometheus, autoheal) are pinned
+to a version and updated by Renovate. Every release also attaches \texttt{kubernetes.yaml}, so any version can be
+deployed again from its release page.
+
+\section{Docker Compose}
+
+The \texttt{docker-compose.yml} file uses published container images, with the version specified through the \texttt{VERSION} environment variable and defaulting to \texttt{latest}. For example, \texttt{VERSION=1.1.8 docker compose -f docker-compose.yml up} deploys that specific release. For development purposes, \texttt{docker-compose.override.yml}, which is automatically loaded by Docker Compose, replaces the published images with builds generated directly from the source code.
+
+The deployment stack consists of the four application services, a single Kafka node running in KRaft mode, Prometheus, and Autoheal:
+
+\begin{itemize}
+  \item Services that depend on Kafka are started only after the Kafka node is reported as healthy;
+
+  \item The gateway is monitored through a health check, and Autoheal automatically restarts the container whenever the check fails;
+
+  \item Account data and delivery events are persisted using named Docker volumes;
+
+  \item No container is assigned a fixed name, allowing multiple instances of the stack to run concurrently on the same machine under different project names, as required by the CI environment.
+\end{itemize}
+
+\section{Kubernetes}
+
+The manifests in \texttt{kubernetes/} create a namespace with a Deployment and a Service for each service, Kafka and Prometheus.
+
+\begin{figure}[ht]
+  \centering
+  \includegraphics[width=\textwidth]{kubernets_SPE.drawio.png}
+  \caption{Deployment on Kubernetes}
+  \label{fig:k8s}
+\end{figure}
+
+\begin{itemize}
+  \item The \texttt{api-gateway} is deployed with three replicas and uses session affinity based on the client IP address. Prometheus discovers these instances through a headless service and scrapes metrics from each replica individually;
+
+  \item The remaining services are deployed as a single replica, as they maintain state either in memory or on a single persistent volume. In particular, \texttt{account-service} and \texttt{delivery-service} store their state on Persistent Volume Claims (PVCs);
+
+  \item Each service exposes liveness and readiness probes through its health endpoint, allowing Kubernetes to monitor availability and control traffic routing.
+\end{itemize}
+
+In the repository, the Kubernetes manifests reference the \texttt{latest} image tags for development purposes. The version attached to each GitHub release instead pins all image references to the corresponding release version. Consequently, the latest stable release can be deployed with a single command:
+
+\begin{center}
+\texttt{kubectl apply -f \url{https://github.com/MarcoMoro10/SPE-Shipping-On-The-Air/releases/latest/download/kubernetes.yaml}}
+\end{center}
+
+\section{Smoke test}
+
+On every pull request the \texttt{deploy-smoke} job checks that the manifests work. It builds the images, loads
+them into minikube, applies the manifests, waits until every deployment is available and calls the gateway
+health endpoint. The images are loaded directly into the cluster rather than pulled from a registry, since the images generated for a pull request have not yet been published.
+
+System tests are not executed again on Kubernetes, as they are already performed in the \texttt{e2e} job using the Docker Compose deployment.
 
 \chapter{License}\label{ch:license}
 
