@@ -18,11 +18,6 @@
 \maketitle
 \tableofcontents
 
-\part{Software Platforms and Architectures}
-
-% the SAP report is kept as it was delivered, in doc/report.pdf
-\includepdf[pages=-]{../doc/report.pdf}
-
 \part{Software Process Engineering}
 
 \chapter{From SAP to SPE}
@@ -48,5 +43,12 @@
 \chapter{License}
 
 \chapter{Limitations and conclusions}
+
+\part{SAP reports}
+
+% the reports of the three SAP assignments as they were delivered, in doc/
+\includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 1, sap1}]{../doc/report-sap-1.pdf}
+\includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 2, sap2}]{../doc/report-sap-2.pdf}
+\includepdf[pages=-, addtotoc={1, chapter, 0, Assignment 3, sap3}]{../doc/report-sap-3.pdf}
 
 \end{document}
