@@ -54,7 +54,8 @@ Each service keeps its API contract in `<service>/doc/`. The Node files in the r
 ## Getting started
 
 Requirements: Docker Desktop (with Compose). To build from the sources also JDK 25; Python 3.13+ with Poetry 2
-only to build and test the session-service outside Docker (`-x :session-service-py:check` skips it). On Windows use `.\gradlew.bat` instead of `./gradlew`.
+only to build and test the session-service outside Docker (`-x :session-service-py:check` skips it). On Windows use `.\gradlew.bat` instead of `./gradlew` and, in
+Windows PowerShell, `curl.exe` instead of `curl`.
 
 ### Docker Compose
 
@@ -62,19 +63,25 @@ From the sources (`docker-compose.override.yml` adds the builds; the Java images
 
 ```bash
 ./gradlew shadowJar
-docker compose up --build
-curl http://localhost:8080/api/v1/health
+docker compose up --build -d
+curl http://localhost:8080/api/v1/health   # UP once Kafka is ready, about 30 s
 ```
 
-A published release, with the images from GHCR (`-f` skips the override; without `VERSION` it runs `latest`):
+A published release, with the images from GHCR (`-f` skips the override; `--pull always` replaces the images built
+locally):
 
 ```bash
-VERSION=1.1.0 docker compose -f docker-compose.yml up
+docker compose -f docker-compose.yml up -d --pull always
 ```
+
+This runs the latest release. For another one set `VERSION` first: `VERSION=1.1.0 docker compose ...` in bash,
+`$env:VERSION = '1.1.0'` in PowerShell (then `Remove-Item Env:VERSION`).
 
 Prometheus is at <http://localhost:9090>. `docker compose down -v` stops the stack and deletes its data.
 
 ### Kubernetes (minikube)
+
+Use one of the two blocks below. Stop the Compose stack first: the port-forward needs port 8080.
 
 A published release: every GitHub release attaches `kubernetes.yaml`, with the images pinned to its version.
 
@@ -91,10 +98,12 @@ From the sources: the images built by Compose already have the names of the mani
 ./gradlew shadowJar
 docker compose build
 minikube start
-for service in account-service session-service delivery-service api-gateway; do
-  minikube image load "ghcr.io/marcomoro10/spe-shipping-on-the-air/$service:latest"
-done
+minikube image load ghcr.io/marcomoro10/spe-shipping-on-the-air/account-service:latest
+minikube image load ghcr.io/marcomoro10/spe-shipping-on-the-air/session-service:latest
+minikube image load ghcr.io/marcomoro10/spe-shipping-on-the-air/delivery-service:latest
+minikube image load ghcr.io/marcomoro10/spe-shipping-on-the-air/api-gateway:latest
 kubectl apply -f kubernetes/
+kubectl -n shipping-on-the-air wait --for=condition=Available deployment --all --timeout=10m
 kubectl -n shipping-on-the-air port-forward svc/api-gateway 8080:8080
 ```
 
