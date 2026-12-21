@@ -345,14 +345,14 @@ files = [
 
 [[package]]
 name = "datamodel-code-generator"
-version = "0.114.0"
+version = "0.115.0"
 description = "Datamodel Code Generator"
 optional = false
 python-versions = ">=3.11"
 groups = ["dev"]
 files = [
-    {file = "datamodel_code_generator-0.114.0-py3-none-any.whl", hash = "sha256:3c1d4dd0fa3512a66f80c675986f8f13e12e31893460503b6bcd14d5fa17c2b0"},
-    {file = "datamodel_code_generator-0.114.0.tar.gz", hash = "sha256:7bdf28b8b591f93a81277ecf9625e1f199ee8394b2b608001a0f7b8413803800"},
+    {file = "datamodel_code_generator-0.115.0-py3-none-any.whl", hash = "sha256:f101ef1e365477f9128038377e921daef371fb58f7e4947bb61c6126cc0c2741"},
+    {file = "datamodel_code_generator-0.115.0.tar.gz", hash = "sha256:ad54797ff0c56e35f2e8d7396eccbcecfdefc337b0baac04ee6311ebf566d11f"},
 ]
 
 [package.dependencies]
@@ -1819,4 +1819,4 @@ standard = ["httptools (>=0.8.0)", "python-dotenv (>=0.13)", "pyyaml (>=5.1)", "
 [metadata]
 lock-version = "2.1"
 python-versions = ">=3.13"
-content-hash = "658ec8f4a90b8992f69a8f643ec6babbd4ce38940834692b14fdfaf2315ff73b"
+content-hash = "5ce83345ce664a8aecd599085978ef2cc7403801700c1db372c4d17a00b4d135"
