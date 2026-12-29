@@ -15,7 +15,7 @@ dependencyLocking {
 }
 
 checkstyle {
-    toolVersion = "14.5.0"
+    toolVersion = "14.6.0"
 }
 
 pmd {
