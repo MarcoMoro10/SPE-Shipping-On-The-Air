@@ -17,7 +17,7 @@ import java.util.function.Consumer;
  */
 public final class KafkaTestSupport {
 
-    private static final ConfluentKafkaContainer KAFKA = new ConfluentKafkaContainer("confluentinc/cp-kafka:8.4.1");
+    private static final ConfluentKafkaContainer KAFKA = new ConfluentKafkaContainer("confluentinc/cp-kafka:8.4.2");
 
     static {
         KAFKA.start();
